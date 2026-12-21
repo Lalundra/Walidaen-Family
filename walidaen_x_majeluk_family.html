@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="id" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WALIDAEN x MAJELUK FAMILY — Circle Hub</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+            inter: ['"Inter"', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#090507',
+            crimson: '#E11D48',
+            scarlet: '#DC2626',
+            roseglow: '#FB7185',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      background-color: #090507;
+      color: #F8F4F5;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Ambient Glow Animations */
+    @keyframes breathe {
+      0%, 100% { opacity: 0.32; transform: scale(1) translateY(0px); }
+      50% { opacity: 0.52; transform: scale(1.06) translateY(-10px); }
+    }
+    .ambient-orb {
+      animation: breathe 12s ease-in-out infinite;
+    }
+
+    /* Smooth Page Transition */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-page {
+      animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090507;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(251, 113, 133, 0.22);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(225, 29, 72, 0.6);
+    }
+
+    /* Glass Card Helper */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    /* Gradient Text (Merah Elegan) */
+    .gradient-text {
+      background: linear-gradient(135deg, #FFE4E6 0%, #FB7185 40%, #E11D48 75%, #DC2626 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Hide scrollbar for horizontal chips */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen relative selection:bg-rose-600/40 selection:text-white pb-24 md:pb-16">
+
+  <!-- AMBIENT GLOW BACKGROUND (Merah Tipis Elegan) -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+    <div class="ambient-orb absolute -top-52 -left-32 w-[38rem] h-[38rem] rounded-full bg-[#E11D48]/18 blur-[150px]"></div>
+    <div class="ambient-orb absolute top-[24%] -right-36 w-[34rem] h-[34rem] rounded-full bg-[#DC2626]/14 blur-[150px]" style="animation-delay: 4s;"></div>
+    <div class="ambient-orb absolute -bottom-44 left-[22%] w-[40rem] h-[32rem] rounded-full bg-[#FB7185]/12 blur-[160px]" style="animation-delay: 7s;"></div>
+  </div>
+
+  <!-- TOP NAVBAR (Desktop & Mobile Header) -->
+  <header class="sticky top-0 z-40 px-4 sm:px-6 pt-3 pb-2">
+    <div class="max-w-7xl mx-auto h-16 px-4 sm:px-5 rounded-2xl bg-[#12090C]/80 backdrop-blur-2xl border border-white/[0.08] shadow-[0_14px_40px_rgba(0,0,0,0.5)] flex items-center justify-between gap-3">
+      
+      <!-- Brand Logo -->
+      <button onclick="switchTab('home')" class="flex items-center gap-3 text-left group shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#FB7185] via-[#E11D48] to-[#DC2626] p-[1.5px] shadow-lg shadow-rose-600/25 group-hover:scale-105 transition-transform">
+          <div class="w-full h-full rounded-[10.5px] bg-[#12090C] flex items-center justify-center">
+            <span class="font-extrabold text-xs tracking-wider gradient-text">WM</span>
+          </div>
+        </div>
+        <div class="hidden sm:block">
+          <p class="font-bold text-sm tracking-tight text-stone-100 leading-none">
+            WALIDAEN <span class="text-[#FB7185] font-semibold">×</span> MAJELUK
+          </p>
+          <p class="text-[11px] text-stone-400 mt-1">Family Circle Hub</p>
+        </div>
+      </button>
+
+      <!-- Desktop Navigation -->
+      <nav id="desktop-nav" class="hidden md:flex items-center gap-1 p-1 rounded-xl bg-white/[0.03] border border-white/[0.06]"></nav>
+
+      <!-- Role Quick Switcher -->
+      <div class="flex items-center bg-white/[0.04] border border-white/[0.08] rounded-full p-1 text-[11px] font-semibold">
+        <button onclick="setRole('guest')" id="role-btn-guest" class="px-2.5 sm:px-3 py-1 rounded-full transition-all">Tamu</button>
+        <button onclick="setRole('member')" id="role-btn-member" class="px-2.5 sm:px-3 py-1 rounded-full transition-all">Anggota</button>
+        <button onclick="setRole('admin')" id="role-btn-admin" class="px-2.5 sm:px-3 py-1 rounded-full transition-all">Admin</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main id="app-content" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-10"></main>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <nav id="mobile-nav" class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#10080B]/92 backdrop-blur-2xl border-t border-white/[0.08] px-2 py-2 flex items-center justify-around shadow-[0_-10px_30px_rgba(0,0,0,0.5)]"></nav>
+
+  <!-- LIGHTBOX MODAL (GALERI) -->
+  <div id="lightbox-modal" class="fixed inset-0 z-50 hidden bg-[#090507]/94 backdrop-blur-2xl items-center justify-center p-4" onclick="closeLightbox()">
+    <button onclick="closeLightbox()" class="absolute top-5 right-5 p-2.5 rounded-full bg-white/10 hover:bg-rose-600/40 text-white transition-colors" aria-label="Tutup">
+      <i data-lucide="x" class="w-5 h-5"></i>
+    </button>
+    <button onclick="event.stopPropagation(); navigateLightbox(-1)" class="absolute left-3 sm:left-7 p-3 rounded-full bg-white/10 hover:bg-rose-600/40 text-white transition-colors" aria-label="Sebelumnya">
+      <i data-lucide="chevron-left" class="w-5 h-5"></i>
+    </button>
+    <div id="lightbox-inner" class="max-w-4xl w-full flex flex-col items-center" onclick="event.stopPropagation()"></div>
+    <button onclick="event.stopPropagation(); navigateLightbox(1)" class="absolute right-3 sm:right-7 p-3 rounded-full bg-white/10 hover:bg-rose-600/40 text-white transition-colors" aria-label="Berikutnya">
+      <i data-lucide="chevron-right" class="w-5 h-5"></i>
+    </button>
+  </div>
+
+  <!-- MEMBER DETAIL MODAL -->
+  <div id="member-modal" class="fixed inset-0 z-50 hidden bg-[#090507]/85 backdrop-blur-xl items-center justify-center p-4" onclick="closeMemberModal()">
+    <div id="member-modal-inner" class="max-w-md w-full rounded-3xl bg-[#140B0E] border border-white/[0.1] p-7 shadow-2xl relative animate-page" onclick="event.stopPropagation()"></div>
+  </div>
+
+  <!-- CONFIRM DELETE MODAL -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-[#090507]/85 backdrop-blur-md items-center justify-center p-4">
+    <div class="max-w-sm w-full rounded-3xl bg-[#140B0E] border border-white/[0.1] p-6 text-center shadow-2xl animate-page">
+      <div class="w-12 h-12 mx-auto mb-4 rounded-2xl bg-rose-600/20 border border-rose-500/30 flex items-center justify-center text-rose-400">
+        <i data-lucide="trash-2" class="w-5 h-5"></i>
+      </div>
+      <h3 id="confirm-title" class="text-lg font-bold text-stone-100 mb-1">Konfirmasi Hapus</h3>
+      <p id="confirm-desc" class="text-sm text-stone-400 mb-6">Yakin ingin menghapus data ini?</p>
+      <div class="flex gap-3">
+        <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-stone-200 font-semibold text-sm transition-colors">Batal</button>
+        <button id="confirm-yes-btn" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-[#E11D48] to-[#DC2626] hover:brightness-110 text-white font-semibold text-sm transition-colors">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast-container" class="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    // =========================================================================
+    // KONSTANTA & DATA CONTOH (Tersimpan di localStorage)
+    // =========================================================================
+    const STORAGE_KEY = 'wm_family_crimson_v1';
+
+    const INITIAL_DATA = {
+      homeConfig: {
+        badge: 'Official Circle Hub • Est. 2023',
+        title: 'WALIDAEN x MAJELUK FAMILY',
+        tagline: 'Solid tanpa batas, seru tanpa drama. Satu circle, sejuta cerita — dari tongkrongan santai sampai jalan bareng masa depan.'
+      },
+      savingsTarget: 25000000,
+      members: [
+        {
+          id: 'm1',
+          name: 'Raka Pratama',
+          nickname: 'Raka',
+          origin: 'Mataram',
+          role: 'Founder & Bendahara',
+          joinDate: '2023-01-12',
+          bio: 'Penggerak utama wacana liburan. Motto hidup: yang penting kumpul dulu, urusan budget bisa diatur sambil jalan.',
+          avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
+          instagram: 'https://instagram.com/rakapratama_',
+          igHandle: '@rakapratama_',
+          tiktok: 'https://tiktok.com/@rakavibes',
+          ttHandle: '@rakavibes',
+          followers: 12400
+        },
+        {
+          id: 'm2',
+          name: 'Nadia Kusuma',
+          nickname: 'Nad',
+          origin: 'Cakranegara',
+          role: 'Admin & Dokumentasi',
+          joinDate: '2023-01-15',
+          bio: 'Kameramen andalan circle. Gak ada foto yang gak estetik kalau sudah di tangan Nad.',
+          avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=400&q=80',
+          instagram: 'https://instagram.com/nadiaksm',
+          igHandle: '@nadiaksm',
+          tiktok: 'https://tiktok.com/@nadia.lens',
+          ttHandle: '@nadia.lens',
+          followers: 18900
+        },
+        {
+          id: 'm3',
+          name: 'Dimas Arya',
+          nickname: 'Dim',
+          origin: 'Pemenang',
+          role: 'Ketua Wacana',
+          joinDate: '2023-02-01',
+          bio: 'Spesialis pencair suasana dan pencari tempat kopi paling hidden gem di setiap sudut kota.',
+          avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80',
+          instagram: 'https://instagram.com/dimasarya.id',
+          igHandle: '@dimasarya.id',
+          tiktok: 'https://tiktok.com/@dimasngopi',
+          ttHandle: '@dimasngopi',
+          followers: 6200
+        },
+        {
+          id: 'm4',
+          name: 'Salsa Maharani',
+          nickname: 'Caca',
+          origin: 'Ampenan',
+          role: 'Humas & Konsumsi',
+          joinDate: '2023-02-14',
+          bio: 'Penjamin perut circle selalu kenyang. Kalau soal kulineran malam, Caca selalu paling depan.',
+          avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
+          instagram: 'https://instagram.com/salsacaca_',
+          igHandle: '@salsacaca_',
+          tiktok: 'https://tiktok.com/@cacakuliner',
+          ttHandle: '@cacakuliner',
+          followers: 24100
+        },
+        {
+          id: 'm5',
+          name: 'Bima Saputra',
+          nickname: 'Bim',
+          origin: 'Mataram',
+          role: 'Driver & Logistik',
+          joinDate: '2023-03-05',
+          bio: 'Setir aman, playlist selalu asik. Siap antar jemput kapan pun selama kopi dan bensin aman.',
+          avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=400&q=80',
+          instagram: 'https://instagram.com/bimasptra',
+          igHandle: '@bimasptra',
+          tiktok: 'https://tiktok.com/@bimroadtrip',
+          ttHandle: '@bimroadtrip',
+          followers: 4850
+        },
+        {
+          id: 'm6',
+          name: 'Alya Putri',
+          nickname: 'Alya',
+          origin: 'Denpasar',
+          role: 'Content Director',
+          joinDate: '2023-04-20',
+          bio: 'Yang bikin setiap trip kita selalu punya konten Reels & TikTok yang rapi dan cinematic.',
+          avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=400&q=80',
+          instagram: 'https://instagram.com/alyaputri.co',
+          igHandle: '@alyaputri.co',
+          tiktok: 'https://tiktok.com/@alyaedits',
+          ttHandle: '@alyaedits',
+          followers: 31500
+        },
+        {
+          id: 'm7',
+          name: 'Farhan Hakim',
+          nickname: 'Aan',
+          origin: 'Praya',
+          role: 'Koordinator Game',
+          joinDate: '2023-06-11',
+          bio: 'Kapten mabar setiap malam minggu. Pantang tidur sebelum winstreak.',
+          avatar: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=400&q=80',
+          instagram: 'https://instagram.com/farhanhkm',
+          igHandle: '@farhanhkm',
+          tiktok: 'https://tiktok.com/@aanmlbb',
+          ttHandle: '@aanmlbb',
+          followers: 9300
+        }
+      ],
+      photos: [
+        {
+          id: 'p1',
+          url: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=80',
+          album: 'Healing Lombok',
+          caption: 'Sunset terbaik bareng orang-orang terbaik di pesisir Lombok.',
+          date: '2026-10-14'
+        },
+        {
+          id: 'p2',
+          url: 'https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=900&q=80',
+          album: 'Ngopi Santai',
+          caption: 'Ngopi sore yang niatnya cuma sejam, ujungnya sampai tengah malam.',
+          date: '2026-11-02'
+        },
+        {
+          id: 'p3',
+          url: 'https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&w=900&q=80',
+          album: 'Bukber 2026',
+          caption: 'Bukber tahunan full team, ketawa sampai lupa waktu.',
+          date: '2026-03-28'
+        },
+        {
+          id: 'p4',
+          url: 'https://images.unsplash.com/photo-1506869640319-fe1a24fd76dc?auto=format&fit=crop&w=900&q=80',
+          album: 'Healing Lombok',
+          caption: 'Road trip menuju bukit sore, vibes-nya gak ada lawan!',
+          date: '2026-10-15'
+        },
+        {
+          id: 'p5',
+          url: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=80',
+          album: 'Ngopi Santai',
+          caption: 'Diskusi agenda akhir tahun sambil makan bareng.',
+          date: '2026-11-20'
+        },
+        {
+          id: 'p6',
+          url: 'https://images.unsplash.com/photo-1539635278303-d4002c07eae3?auto=format&fit=crop&w=900&q=80',
+          album: 'Healing Lombok',
+          caption: 'Berhenti sebentar demi foto bareng sebelum lanjut perjalanan.',
+          date: '2026-08-19'
+        },
+        {
+          id: 'p7',
+          url: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=900&q=80',
+          album: 'Turnamen ML',
+          caption: 'Atmosfer mabar serius tapi tetap penuh candaan.',
+          date: '2026-09-10'
+        },
+        {
+          id: 'p8',
+          url: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=900&q=80',
+          album: 'Bukber 2026',
+          caption: 'Momen foto penutup sebelum masing-masing pulang.',
+          date: '2026-03-28'
+        }
+      ],
+      savings: [
+        { id: 's1', memberId: 'm1', amount: 1500000, date: '2026-10-05', note: 'Setoran rutin Oktober' },
+        { id: 's2', memberId: 'm2', amount: 1000000, date: '2026-10-07', note: 'Setoran rutin Oktober' },
+        { id: 's3', memberId: 'm4', amount: 1200000, date: '2026-10-10', note: 'Tabungan trip akhir tahun' },
+        { id: 's4', memberId: 'm6', amount: 1500000, date: '2026-10-12', note: 'Setoran Oktober + bonus' },
+        { id: 's5', memberId: 'm3', amount: 800000, date: '2026-11-02', note: 'Setoran November' },
+        { id: 's6', memberId: 'm5', amount: 900000, date: '2026-11-05', note: 'Setoran November' },
+        { id: 's7', memberId: 'm7', amount: 1000000, date: '2026-11-08', note: 'Setoran November' },
+        { id: 's8', memberId: 'm1', amount: 1500000, date: '2026-11-10', note: 'Setoran November' },
+        { id: 's9', memberId: 'm4', amount: 1000000, date: '2026-12-01', note: 'Setoran Desember' },
+        { id: 's10', memberId: 'm6', amount: 1500000, date: '2026-12-03', note: 'Setoran Desember' },
+        { id: 's11', memberId: 'm2', amount: 1200000, date: '2026-12-05', note: 'Setoran Desember' }
+      ],
+      expenses: [
+        { id: 'e1', title: 'DP Villa Liburan Akhir Tahun', amount: 2500000, date: '2026-11-18', note: 'Booking 2 malam' },
+        { id: 'e2', title: 'Konsumsi & BBQ Malam', amount: 850000, date: '2026-12-04', note: 'Belanja kebutuhan kumpul' }
+      ]
+    };
+
+    // =========================================================================
+    // STATE APLIKASI
+    // =========================================================================
+    let state = {
+      data: loadData(),
+      activeTab: 'home',
+      userRole: 'member', // 'guest' | 'member' | 'admin'
+      albumFilter: 'Semua',
+      memberSearch: '',
+      monthFilter: 'Semua',
+      adminTab: 'members',
+      editingMemberId: null,
+      lightboxIndex: null,
+      uploadedPhotoBase64: '',
+      showPassword: false
+    };
+
+    function loadData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {
+        console.error('Gagal load localStorage:', e);
+      }
+      return JSON.parse(JSON.stringify(INITIAL_DATA));
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+      } catch (e) {
+        showToast('Penyimpanan browser penuh! Coba gunakan URL foto.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // HELPER FORMATTERS
+    // =========================================================================
+    const formatRupiah = (num) => new Intl.NumberFormat('id-ID', {
+      style: 'currency', currency: 'IDR', minimumFractionDigits: 0, maximumFractionDigits: 0
+    }).format(Number(num) || 0);
+
+    const formatDate = (dateStr) => {
+      if (!dateStr) return '-';
+      const d = new Date(dateStr);
+      return isNaN(d) ? dateStr : d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+    };
+
+    const formatCompact = (num) => {
+      const n = Number(num) || 0;
+      return n >= 1000 ? (n / 1000).toFixed(1).replace('.0', '') + 'K' : String(n);
+    };
+
+    const escapeHtml = (str) => String(str || '').replace(/[&<>"']/g, (m) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[m]));
+
+    const getTotals = () => {
+      const totalSavings = state.data.savings.reduce((sum, s) => sum + Number(s.amount || 0), 0);
+      const totalExpenses = state.data.expenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
+      const balance = totalSavings - totalExpenses;
+      const target = Number(state.data.savingsTarget) || 1;
+      const percent = Math.max(0, Math.min(100, Math.round((balance / target) * 100)));
+      return { totalSavings, totalExpenses, balance, target, percent };
+    };
+
+    const getMemberStats = (memberId) => {
+      const list = state.data.savings.filter(s => s.memberId === memberId);
+      return {
+        total: list.reduce((sum, s) => sum + Number(s.amount || 0), 0),
+        count: list.length
+      };
+    };
+
+    const getFilteredPhotos = () => {
+      if (state.albumFilter === 'Semua') return state.data.photos;
+      return state.data.photos.filter(p => p.album === state.albumFilter);
+    };
+
+    // =========================================================================
+    // TOAST & CONFIRM MODAL
+    // =========================================================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const isErr = type === 'error';
+      el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-2xl border backdrop-blur-xl text-xs font-semibold animate-page ${
+        isErr
+          ? 'bg-red-950/95 border-red-500/40 text-red-100'
+          : 'bg-[#170C10]/95 border-rose-500/35 text-stone-100'
+      }`;
+      el.innerHTML = `<i data-lucide="${isErr ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4 ${isErr ? 'text-red-400' : 'text-[#FB7185]'} shrink-0"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      lucide.createIcons();
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        el.style.transition = 'all 0.3s ease';
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    }
+
+    let confirmCallback = null;
+    function askConfirm(title, desc, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-desc').textContent = desc;
+      confirmCallback = onConfirm;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('confirm-yes-btn').onclick = () => {
+        if (confirmCallback) confirmCallback();
+        closeConfirmModal();
+      };
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      confirmCallback = null;
+    }
+
+    // =========================================================================
+    // COUNT-UP ANIMATION
+    // =========================================================================
+    function animateCounters() {
+      document.querySelectorAll('[data-count]').forEach(el => {
+        const target = Number(el.getAttribute('data-count')) || 0;
+        const isCurrency = el.getAttribute('data-currency') === 'true';
+        const duration = 1000;
+        let start = null;
+        function step(ts) {
+          if (!start) start = ts;
+          const progress = Math.min((ts - start) / duration, 1);
+          const eased = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+          const val = Math.floor(target * eased);
+          el.textContent = isCurrency ? formatRupiah(val) : val.toLocaleString('id-ID');
+          if (progress < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+    }
+
+    // =========================================================================
+    // NAVIGATION & ROLE SWITCHER
+    // =========================================================================
+    const NAV_ITEMS = [
+      { id: 'home', label: 'Beranda', icon: 'home' },
+      { id: 'gallery', label: 'Galeri', icon: 'image' },
+      { id: 'members', label: 'Anggota', icon: 'users' },
+      { id: 'savings', label: 'Tabungan', icon: 'wallet' },
+      { id: 'admin', label: 'Admin', icon: 'shield-check' }
+    ];
+
+    function setRole(role) {
+      state.userRole = role;
+      const labels = {
+        guest: 'Mode Tamu aktif (halaman privat terkunci)',
+        member: 'Mode Anggota aktif',
+        admin: 'Mode Admin aktif'
+      };
+      showToast(labels[role]);
+      render();
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      render();
+    }
+
+    function renderNavigation() {
+      // Desktop Nav
+      const dNav = document.getElementById('desktop-nav');
+      dNav.innerHTML = NAV_ITEMS.map(item => {
+        const active = state.activeTab === item.id;
+        const label = item.id === 'admin' && state.userRole === 'admin' ? 'Dashboard' : item.label;
+        return `
+          <button onclick="switchTab('${item.id}')" class="px-3.5 py-2 rounded-lg text-[13px] font-semibold transition-all flex items-center gap-2 ${
+            active
+              ? 'bg-gradient-to-r from-[#E11D48] to-[#DC2626] text-white shadow-md shadow-rose-600/25'
+              : 'text-stone-400 hover:text-white hover:bg-white/[0.05]'
+          }">
+            <i data-lucide="${item.icon}" class="w-4 h-4"></i>
+            <span>${label}</span>
+          </button>`;
+      }).join('');
+
+      // Mobile Bottom Nav
+      const mNav = document.getElementById('mobile-nav');
+      mNav.innerHTML = NAV_ITEMS.map(item => {
+        const active = state.activeTab === item.id;
+        const label = item.id === 'admin' && state.userRole === 'admin' ? 'Dash' : item.label;
+        return `
+          <button onclick="switchTab('${item.id}')" class="flex flex-col items-center gap-1 px-3 py-1 rounded-2xl transition-all ${
+            active ? 'text-[#FB7185]' : 'text-stone-500'
+          }">
+            <div class="p-1.5 rounded-xl transition-colors ${active ? 'bg-rose-600/20 text-[#FB7185]' : ''}">
+              <i data-lucide="${item.icon}" class="w-5 h-5"></i>
+            </div>
+            <span class="text-[10px] font-semibold">${label}</span>
+          </button>`;
+      }).join('');
+
+      // Role buttons active styling
+      ['guest', 'member', 'admin'].forEach(r => {
+        const btn = document.getElementById(`role-btn-${r}`);
+        if (state.userRole === r) {
+          const colors = {
+            guest: 'bg-stone-700 text-white',
+            member: 'bg-[#E11D48] text-white shadow-sm shadow-rose-600/35',
+            admin: 'bg-gradient-to-r from-[#E11D48] to-[#DC2626] text-white shadow-sm shadow-red-600/35'
+          };
+          btn.className = `px-2.5 sm:px-3 py-1 rounded-full transition-all ${colors[r]}`;
+        } else {
+          btn.className = 'px-2.5 sm:px-3 py-1 rounded-full transition-all text-stone-400 hover:text-stone-200';
+        }
+      });
+    }
+
+    // =========================================================================
+    // RENDER GUEST GATE (Proteksi Halaman)
+    // =========================================================================
+    function renderGuestGate(pageName) {
+      return `
+        <div class="min-h-[60vh] flex items-center justify-center px-4 animate-page">
+          <div class="max-w-md w-full rounded-3xl glass-card p-8 text-center shadow-2xl">
+            <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-gradient-to-br from-[#E11D48]/25 to-[#DC2626]/20 border border-rose-500/25 flex items-center justify-center">
+              <i data-lucide="lock" class="w-7 h-7 text-[#FB7185]"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-stone-100 mb-2">Akses Khusus Circle</h2>
+            <p class="text-stone-400 text-sm mb-6 leading-relaxed">
+              Halaman <strong class="text-white">${escapeHtml(pageName)}</strong> hanya dapat dibuka dengan akun Anggota atau Admin yang dibuat oleh admin circle.
+            </p>
+            <div class="flex flex-col gap-3">
+              <button onclick="setRole('member')" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#E11D48] to-[#DC2626] hover:brightness-110 text-white font-semibold text-sm shadow-lg shadow-rose-600/25 transition-all flex items-center justify-center gap-2">
+                <i data-lucide="user-check" class="w-4 h-4"></i> Masuk Cepat sebagai Anggota
+              </button>
+              <button onclick="switchTab('admin')" class="w-full py-3 px-4 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-stone-200 font-semibold text-sm transition-all">
+                Login sebagai Admin
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 1. BERANDA
+    // =========================================================================
+    function renderHome() {
+      const { balance } = getTotals();
+      const latestPhotos = state.data.photos.slice(0, 3);
+      return `
+        <div class="space-y-12 animate-page">
+          <!-- Hero -->
+          <section class="relative rounded-3xl overflow-hidden border border-rose-500/[0.14] bg-gradient-to-br from-[#2B0A13]/60 via-[#11080B]/88 to-[#1F0709]/65 backdrop-blur-2xl p-8 sm:p-14 md:p-20 text-center shadow-[0_24px_70px_rgba(0,0,0,0.5)]">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-500/[0.09] border border-rose-400/20 text-xs font-semibold text-rose-200 mb-7">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#FB7185]"></i>
+              ${escapeHtml(state.data.homeConfig.badge)}
+            </div>
+            <h1 class="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.06] mb-6">
+              <span class="gradient-text">${escapeHtml(state.data.homeConfig.title)}</span>
+            </h1>
+            <p class="max-w-2xl mx-auto text-stone-300/90 text-base sm:text-lg leading-relaxed mb-9 font-inter">
+              ${escapeHtml(state.data.homeConfig.tagline)}
+            </p>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5">
+              <button onclick="switchTab('members')" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-[#E11D48] via-[#DC2626] to-[#E11D48] hover:brightness-110 text-white font-semibold text-sm shadow-lg shadow-rose-600/30 transition-all hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                <i data-lucide="users" class="w-4 h-4"></i> Lihat Anggota
+              </button>
+              <button onclick="switchTab('gallery')" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.12] text-stone-100 font-semibold text-sm backdrop-blur-md transition-all hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                <i data-lucide="image" class="w-4 h-4 text-[#FB7185]"></i> Jelajahi Galeri
+              </button>
+            </div>
+          </section>
+
+          <!-- Summary Stats -->
+          <section class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+            <div onclick="switchTab('members')" class="cursor-pointer group rounded-3xl glass-card hover:bg-white/[0.05] hover:border-rose-500/40 p-6 transition-all duration-300 hover:-translate-y-1">
+              <div class="flex items-center justify-between mb-5">
+                <div class="w-11 h-11 rounded-2xl bg-rose-500/15 border border-rose-400/25 flex items-center justify-center text-[#FB7185]">
+                  <i data-lucide="users" class="w-5 h-5"></i>
+                </div>
+                <i data-lucide="arrow-up-right" class="w-4 h-4 text-stone-500 group-hover:text-[#FB7185] transition-colors"></i>
+              </div>
+              <p class="text-stone-400 text-xs font-semibold uppercase tracking-wider mb-1">Jumlah Anggota</p>
+              <p class="text-3xl font-bold text-stone-100 tabular-nums"><span data-count="${state.data.members.length}">0</span> <span class="text-sm font-medium text-stone-400">Orang</span></p>
+            </div>
+
+            <div onclick="switchTab('gallery')" class="cursor-pointer group rounded-3xl glass-card hover:bg-white/[0.05] hover:border-red-500/40 p-6 transition-all duration-300 hover:-translate-y-1">
+              <div class="flex items-center justify-between mb-5">
+                <div class="w-11 h-11 rounded-2xl bg-red-600/15 border border-red-400/25 flex items-center justify-center text-red-400">
+                  <i data-lucide="camera" class="w-5 h-5"></i>
+                </div>
+                <i data-lucide="arrow-up-right" class="w-4 h-4 text-stone-500 group-hover:text-red-400 transition-colors"></i>
+              </div>
+              <p class="text-stone-400 text-xs font-semibold uppercase tracking-wider mb-1">Jumlah Foto</p>
+              <p class="text-3xl font-bold text-stone-100 tabular-nums"><span data-count="${state.data.photos.length}">0</span> <span class="text-sm font-medium text-stone-400">Momen</span></p>
+            </div>
+
+            <div onclick="switchTab('savings')" class="cursor-pointer group rounded-3xl bg-gradient-to-br from-[#E11D48]/[0.14] via-[#DC2626]/[0.08] to-[#FB7185]/[0.09] hover:from-[#E11D48]/[0.2] hover:to-[#DC2626]/[0.14] border border-rose-500/30 backdrop-blur-xl p-6 transition-all duration-300 hover:-translate-y-1">
+              <div class="flex items-center justify-between mb-5">
+                <div class="w-11 h-11 rounded-2xl bg-rose-500/20 border border-rose-400/30 flex items-center justify-center text-rose-200">
+                  <i data-lucide="wallet" class="w-5 h-5"></i>
+                </div>
+                <i data-lucide="arrow-up-right" class="w-4 h-4 text-stone-300 group-hover:text-[#FB7185] transition-colors"></i>
+              </div>
+              <p class="text-stone-300 text-xs font-semibold uppercase tracking-wider mb-1">Total Tabungan</p>
+              <p class="text-2xl sm:text-3xl font-bold text-white tabular-nums"><span data-count="${Math.max(0, balance)}" data-currency="true">Rp 0</span></p>
+            </div>
+          </section>
+
+          <!-- Latest Photos Preview -->
+          <section>
+            <div class="flex items-end justify-between mb-6">
+              <div>
+                <h2 class="text-2xl font-bold text-stone-100 tracking-tight">Momen Terbaru</h2>
+                <p class="text-stone-400 text-sm mt-1">Cuplikan keseruan terakhir kita bareng-bareng.</p>
+              </div>
+              <button onclick="switchTab('gallery')" class="text-sm font-semibold text-[#FB7185] hover:text-rose-200 flex items-center gap-1 transition-colors">
+                Lihat semua <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              ${latestPhotos.map((photo, idx) => `
+                <div onclick="${state.userRole === 'guest' ? `switchTab('gallery')` : `state.albumFilter='Semua'; openLightbox(${idx})`}" class="group relative aspect-[4/3] rounded-3xl overflow-hidden border border-white/[0.08] cursor-pointer glass-card">
+                  <img src="${escapeHtml(photo.url)}" alt="${escapeHtml(photo.caption)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" onerror="this.src='https://placehold.co/800x600/140B0E/FB7185?text=Foto+Circle'" />
+                  <div class="absolute inset-0 bg-gradient-to-t from-[#090507]/92 via-[#090507]/20 to-transparent p-5 flex flex-col justify-end">
+                    <span class="text-[11px] font-bold text-[#FB7185] uppercase tracking-wider">${escapeHtml(photo.album)}</span>
+                    <p class="text-stone-100 text-sm font-medium line-clamp-2 mt-1">${escapeHtml(photo.caption)}</p>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 2. GALERI (Masonry + Filter + Lightbox)
+    // =========================================================================
+    function renderGallery() {
+      if (state.userRole === 'guest') return renderGuestGate('Galeri');
+      const albums = ['Semua', ...new Set(state.data.photos.map(p => p.album))];
+      const filtered = getFilteredPhotos();
+      return `
+        <div class="space-y-8 animate-page">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <h2 class="text-3xl font-bold text-stone-100 tracking-tight">Galeri Kenangan</h2>
+              <p class="text-stone-400 text-sm mt-1">Klik foto untuk memperbesar dan geser kanan/kiri.</p>
+            </div>
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+              ${albums.map(alb => `
+                <button onclick="state.albumFilter='${escapeHtml(alb)}'; render()" class="px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
+                  state.albumFilter === alb
+                    ? 'bg-gradient-to-r from-[#E11D48] to-[#DC2626] text-white shadow-md shadow-rose-600/25'
+                    : 'glass-card text-stone-300 hover:bg-white/[0.08]'
+                }">${escapeHtml(alb)}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          ${filtered.length === 0
+            ? `<div class="text-center py-20 rounded-3xl glass-card text-stone-400 text-sm">Belum ada foto di album ini.</div>`
+            : `<div class="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-5 space-y-5">
+                ${filtered.map((photo, idx) => `
+                  <div onclick="openLightbox(${idx})" class="break-inside-avoid group rounded-3xl overflow-hidden glass-card hover:border-rose-500/45 cursor-pointer transition-all duration-300">
+                    <div class="overflow-hidden">
+                      <img src="${escapeHtml(photo.url)}" alt="${escapeHtml(photo.caption)}" class="w-full h-auto object-cover group-hover:scale-105 transition-transform duration-700" onerror="this.src='https://placehold.co/800x600/140B0E/FB7185?text=Foto+Circle'" />
+                    </div>
+                    <div class="p-4">
+                      <div class="flex items-center justify-between gap-2 mb-2">
+                        <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-200 border border-rose-400/25">${escapeHtml(photo.album)}</span>
+                        <span class="text-[11px] text-stone-400 flex items-center gap-1"><i data-lucide="calendar" class="w-3 h-3"></i>${formatDate(photo.date)}</span>
+                      </div>
+                      <p class="text-sm text-stone-200 leading-relaxed">${escapeHtml(photo.caption)}</p>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>`
+          }
+        </div>
+      `;
+    }
+
+    function openLightbox(index) {
+      state.lightboxIndex = index;
+      updateLightboxUI();
+      const modal = document.getElementById('lightbox-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById('lightbox-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      state.lightboxIndex = null;
+    }
+
+    function navigateLightbox(dir) {
+      const photos = getFilteredPhotos();
+      if (!photos.length || state.lightboxIndex === null) return;
+      state.lightboxIndex = (state.lightboxIndex + dir + photos.length) % photos.length;
+      updateLightboxUI();
+    }
+
+    function updateLightboxUI() {
+      const photos = getFilteredPhotos();
+      const p = photos[state.lightboxIndex];
+      if (!p) return;
+      document.getElementById('lightbox-inner').innerHTML = `
+        <img src="${escapeHtml(p.url)}" alt="${escapeHtml(p.caption)}" class="max-h-[72vh] w-auto rounded-2xl object-contain shadow-2xl border border-white/10" onerror="this.src='https://placehold.co/800x600/140B0E/FB7185?text=Foto+Circle'" />
+        <div class="mt-4 text-center max-w-xl px-4">
+          <span class="text-xs font-bold text-[#FB7185] uppercase tracking-wider">${escapeHtml(p.album)} • ${formatDate(p.date)}</span>
+          <p class="text-stone-100 text-sm sm:text-base mt-1">${escapeHtml(p.caption)}</p>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 3. ANGGOTA
+    // =========================================================================
+    function renderMembers() {
+      if (state.userRole === 'guest') return renderGuestGate('Anggota');
+      const q = state.memberSearch.trim().toLowerCase();
+      const filtered = state.data.members.filter(m =>
+        m.name.toLowerCase().includes(q) ||
+        m.nickname.toLowerCase().includes(q) ||
+        m.origin.toLowerCase().includes(q)
+      );
+
+      return `
+        <div class="space-y-8 animate-page">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <h2 class="text-3xl font-bold text-stone-100 tracking-tight">Anggota Circle</h2>
+              <p class="text-stone-400 text-sm mt-1">Klik kartu untuk melihat bio, sosial media, dan statistik tabungan.</p>
+            </div>
+            <div class="relative w-full md:w-72">
+              <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
+              <input type="text" value="${escapeHtml(state.memberSearch)}" oninput="state.memberSearch=this.value; renderMemberGridOnly()" placeholder="Cari nama atau asal..." class="w-full pl-11 pr-4 py-2.5 rounded-2xl bg-white/[0.04] border border-white/[0.08] text-stone-100 placeholder:text-stone-500 focus:outline-none focus:border-[#E11D48] text-sm transition-colors" />
+            </div>
+          </div>
+          <div id="member-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            ${buildMemberCards(filtered)}
+          </div>
+        </div>
+      `;
+    }
+
+    function buildMemberCards(list) {
+      if (!list.length) return `<div class="col-span-full text-center py-16 rounded-3xl glass-card text-stone-400 text-sm">Anggota tidak ditemukan.</div>`;
+      return list.map(m => {
+        const stats = getMemberStats(m.id);
+        return `
+          <div onclick="openMemberModal('${m.id}')" class="group cursor-pointer rounded-3xl glass-card hover:bg-white/[0.05] hover:border-rose-500/45 p-5 transition-all duration-300 hover:-translate-y-1">
+            <div class="flex items-center gap-3.5 mb-5">
+              <img src="${escapeHtml(m.avatar)}" alt="${escapeHtml(m.name)}" class="w-14 h-14 rounded-2xl object-cover ring-2 ring-white/10 group-hover:ring-[#FB7185]/70 transition-all shrink-0" onerror="this.src='https://placehold.co/200x200/140B0E/FB7185?text=User'" />
+              <div class="min-w-0">
+                <h3 class="font-bold text-base text-stone-100 truncate">${escapeHtml(m.name)}</h3>
+                <p class="text-xs font-semibold text-[#FB7185]">@${escapeHtml(m.nickname)}</p>
+                <p class="text-xs text-stone-400 flex items-center gap-1 mt-1"><i data-lucide="map-pin" class="w-3 h-3"></i>${escapeHtml(m.origin)}</p>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-4 border-t border-white/[0.08] text-xs gap-2">
+              <div class="min-w-0">
+                <p class="text-stone-500">Peran</p>
+                <p class="text-stone-200 font-medium truncate mt-0.5">${escapeHtml(m.role)}</p>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-stone-500">Setoran</p>
+                <p class="text-rose-300 font-bold tabular-nums mt-0.5">${formatRupiah(stats.total)}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderMemberGridOnly() {
+      const q = state.memberSearch.trim().toLowerCase();
+      const filtered = state.data.members.filter(m =>
+        m.name.toLowerCase().includes(q) || m.nickname.toLowerCase().includes(q) || m.origin.toLowerCase().includes(q)
+      );
+      const grid = document.getElementById('member-grid');
+      if (grid) {
+        grid.innerHTML = buildMemberCards(filtered);
+        lucide.createIcons();
+      }
+    }
+
+    function openMemberModal(id) {
+      const m = state.data.members.find(x => x.id === id);
+      if (!m) return;
+      const stats = getMemberStats(m.id);
+      const igUrl = m.instagram || '#';
+      const ttUrl = m.tiktok || '#';
+      document.getElementById('member-modal-inner').innerHTML = `
+        <button onclick="closeMemberModal()" class="absolute top-4 right-4 p-2 rounded-full bg-white/[0.06] hover:bg-rose-600/30 text-stone-300">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+        <div class="flex flex-col items-center text-center mb-5">
+          <img src="${escapeHtml(m.avatar)}" alt="${escapeHtml(m.name)}" class="w-24 h-24 rounded-3xl object-cover ring-4 ring-rose-500/25 mb-4" onerror="this.src='https://placehold.co/200x200/140B0E/FB7185?text=User'" />
+          <h3 class="text-2xl font-bold text-stone-100">${escapeHtml(m.name)}</h3>
+          <p class="text-sm font-semibold text-[#FB7185]">@${escapeHtml(m.nickname)} • ${escapeHtml(m.role)}</p>
+          <p class="text-xs text-stone-400 mt-1">${escapeHtml(m.origin)} • Gabung ${formatDate(m.joinDate)}</p>
+        </div>
+        <p class="text-sm text-stone-300 text-center leading-relaxed mb-6 font-inter">“${escapeHtml(m.bio)}”</p>
+        <div class="grid grid-cols-3 gap-3 mb-6">
+          <div class="rounded-2xl bg-white/[0.04] p-3 text-center border border-white/[0.07]">
+            <p class="text-[11px] text-stone-400">Followers</p>
+            <p class="text-sm font-bold text-stone-100 tabular-nums mt-0.5">${formatCompact(m.followers)}</p>
+          </div>
+          <div class="rounded-2xl bg-white/[0.04] p-3 text-center border border-white/[0.07]">
+            <p class="text-[11px] text-stone-400">Total Setor</p>
+            <p class="text-xs font-bold text-rose-300 tabular-nums mt-0.5">${formatRupiah(stats.total)}</p>
+          </div>
+          <div class="rounded-2xl bg-white/[0.04] p-3 text-center border border-white/[0.07]">
+            <p class="text-[11px] text-stone-400">Menabung</p>
+            <p class="text-sm font-bold text-[#FB7185] tabular-nums mt-0.5">${stats.count}x</p>
+          </div>
+        </div>
+        <div class="flex gap-3">
+          <a href="${escapeHtml(igUrl)}" target="_blank" rel="noopener" class="flex-1 py-2.5 px-3 rounded-xl bg-white/[0.05] hover:bg-rose-600/20 border border-white/[0.09] text-center text-xs font-semibold text-rose-200 flex items-center justify-center gap-1.5 transition-colors">
+            <i data-lucide="instagram" class="w-4 h-4"></i> ${escapeHtml(m.igHandle || 'Instagram')}
+          </a>
+          <a href="${escapeHtml(ttUrl)}" target="_blank" rel="noopener" class="flex-1 py-2.5 px-3 rounded-xl bg-white/[0.05] hover:bg-red-600/20 border border-white/[0.09] text-center text-xs font-semibold text-stone-200 flex items-center justify-center gap-1.5 transition-colors">
+            <i data-lucide="music-2" class="w-4 h-4"></i> ${escapeHtml(m.ttHandle || 'TikTok')}
+          </a>
+        </div>
+      `;
+      const modal = document.getElementById('member-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeMemberModal() {
+      const modal = document.getElementById('member-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 4. TABUNGAN BERSAMA
+    // =========================================================================
+    function renderSavings() {
+      if (state.userRole === 'guest') return renderGuestGate('Tabungan Bersama');
+      const { totalSavings, totalExpenses, balance, target, percent } = getTotals();
+
+      const months = ['Semua', ...Array.from(new Set(state.data.savings.map(s => s.date.slice(0, 7)))).sort().reverse()];
+      const filteredSavings = (state.monthFilter === 'Semua'
+        ? state.data.savings
+        : state.data.savings.filter(s => s.date.startsWith(state.monthFilter))
+      ).slice().sort((a, b) => new Date(b.date) - new Date(a.date));
+
+      const map = {};
+      state.data.members.forEach(m => { map[m.id] = { member: m, total: 0, count: 0 }; });
+      filteredSavings.forEach(s => {
+        if (map[s.memberId]) {
+          map[s.memberId].total += Number(s.amount || 0);
+          map[s.memberId].count += 1;
+        }
+      });
+      const leaderboard = Object.values(map).sort((a, b) => b.total - a.total);
+
+      return `
+        <div class="space-y-8 animate-page">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <h2 class="text-3xl font-bold text-stone-100 tracking-tight">Tabungan Bersama</h2>
+              <p class="text-stone-400 text-sm mt-1">Transparan, rapi, dan terpantau untuk agenda bareng.</p>
+            </div>
+            <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-500/10 border border-amber-400/20 text-amber-200 text-xs font-semibold">
+              <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+              Hanya pencatatan, tidak memproses pembayaran.
+            </div>
+          </div>
+
+          <!-- Balance & Progress -->
+          <div class="rounded-3xl bg-gradient-to-br from-[#2B0A13]/60 via-[#11080B]/88 to-[#1F0709]/65 border border-rose-500/[0.16] backdrop-blur-2xl p-6 sm:p-8 shadow-xl">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-7">
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-1">Sisa Saldo Bersih</p>
+                <p class="text-3xl sm:text-4xl font-extrabold text-white tabular-nums"><span data-count="${Math.max(0, balance)}" data-currency="true">Rp 0</span></p>
+              </div>
+              <div class="flex items-center gap-4">
+                <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-400/20 flex items-center justify-center text-emerald-300 shrink-0">
+                  <i data-lucide="trending-up" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <p class="text-xs text-stone-400">Total Masuk</p>
+                  <p class="text-lg font-bold text-emerald-300 tabular-nums">${formatRupiah(totalSavings)}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-4">
+                <div class="w-11 h-11 rounded-2xl bg-rose-600/20 border border-rose-400/25 flex items-center justify-center text-[#FB7185] shrink-0">
+                  <i data-lucide="trending-down" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <p class="text-xs text-stone-400">Total Pengeluaran</p>
+                  <p class="text-lg font-bold text-[#FB7185] tabular-nums">${formatRupiah(totalExpenses)}</p>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between text-xs sm:text-sm mb-2.5">
+                <span class="text-stone-300">Menuju target <strong class="text-white tabular-nums">${formatRupiah(target)}</strong></span>
+                <span class="font-bold text-[#FB7185] tabular-nums">${percent}%</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-white/[0.08] overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-r from-[#DC2626] via-[#E11D48] to-[#FB7185] transition-all duration-1000" style="width: ${percent}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Month Filter -->
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            <i data-lucide="filter" class="w-4 h-4 text-stone-400 shrink-0 mr-1"></i>
+            ${months.map(m => `
+              <button onclick="state.monthFilter='${m}'; render()" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
+                state.monthFilter === m
+                  ? 'bg-gradient-to-r from-[#E11D48] to-[#DC2626] text-white'
+                  : 'glass-card text-stone-300 hover:bg-white/[0.08]'
+              }">${m === 'Semua' ? 'Semua Bulan' : m}</button>
+            `).join('')}
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Leaderboard -->
+            <div class="rounded-3xl glass-card p-6">
+              <h3 class="font-bold text-base text-stone-100 flex items-center gap-2 mb-5">
+                <i data-lucide="award" class="w-5 h-5 text-amber-300"></i> Peringkat Penyetor
+              </h3>
+              <div class="space-y-2.5">
+                ${leaderboard.map((item, idx) => `
+                  <div class="flex items-center justify-between p-3 rounded-2xl bg-white/[0.03] border border-white/[0.06]">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <span class="w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 ${
+                        idx === 0 ? 'bg-amber-300 text-stone-950' :
+                        idx === 1 ? 'bg-stone-300 text-stone-950' :
+                        idx === 2 ? 'bg-[#E11D48] text-white' : 'bg-white/10 text-stone-300'
+                      }">${idx + 1}</span>
+                      <img src="${escapeHtml(item.member.avatar)}" alt="" class="w-9 h-9 rounded-xl object-cover shrink-0" onerror="this.src='https://placehold.co/100x100/140B0E/FB7185?text=U'" />
+                      <div class="min-w-0">
+                        <p class="text-sm font-semibold text-stone-100 truncate">${escapeHtml(item.member.nickname)}</p>
+                        <p class="text-[11px] text-stone-400">${item.count}x menabung</p>
+                      </div>
+                    </div>
+                    <p class="text-xs font-bold text-[#FB7185] tabular-nums shrink-0 ml-2">${formatRupiah(item.total)}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Riwayat -->
+            <div class="lg:col-span-2 space-y-6">
+              <div class="rounded-3xl glass-card p-6">
+                <h3 class="font-bold text-base text-stone-100 mb-4">Riwayat Setoran</h3>
+                <div class="space-y-2.5 max-h-[340px] overflow-y-auto pr-1">
+                  ${filteredSavings.length === 0 ? `<p class="text-sm text-stone-400 text-center py-6">Belum ada setoran di bulan ini.</p>` :
+                    filteredSavings.map(s => {
+                      const m = state.data.members.find(x => x.id === s.memberId);
+                      return `
+                        <div class="flex items-center justify-between p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.06]">
+                          <div class="min-w-0">
+                            <p class="text-sm font-semibold text-stone-100 truncate">${escapeHtml(m ? m.name : 'Anggota')}</p>
+                            <p class="text-xs text-stone-400 mt-0.5">${escapeHtml(s.note)} • ${formatDate(s.date)}</p>
+                          </div>
+                          <p class="text-sm font-bold text-emerald-300 tabular-nums shrink-0 ml-3">+${formatRupiah(s.amount)}</p>
+                        </div>
+                      `;
+                    }).join('')
+                  }
+                </div>
+              </div>
+
+              <div class="rounded-3xl glass-card p-6">
+                <h3 class="font-bold text-base text-stone-100 mb-4">Catatan Pengeluaran</h3>
+                <div class="space-y-2.5">
+                  ${state.data.expenses.map(e => `
+                    <div class="flex items-center justify-between p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.06]">
+                      <div class="min-w-0">
+                        <p class="text-sm font-semibold text-stone-100 truncate">${escapeHtml(e.title)}</p>
+                        <p class="text-xs text-stone-400 mt-0.5">${escapeHtml(e.note)} • ${formatDate(e.date)}</p>
+                      </div>
+                      <p class="text-sm font-bold text-[#FB7185] tabular-nums shrink-0 ml-3">-${formatRupiah(e.amount)}</p>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. LOGIN & DASHBOARD ADMIN
+    // =========================================================================
+    function renderAdmin() {
+      if (state.userRole !== 'admin') {
+        return `
+          <div class="min-h-[60vh] flex items-center justify-center px-4 animate-page">
+            <div class="max-w-md w-full rounded-3xl glass-card p-8 shadow-2xl">
+              <div class="text-center mb-6">
+                <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-[#FB7185] via-[#E11D48] to-[#DC2626] flex items-center justify-center shadow-lg shadow-rose-600/30">
+                  <i data-lucide="shield-check" class="w-7 h-7 text-white"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-stone-100">Login Admin Circle</h2>
+                <p class="text-xs text-stone-400 mt-1">Demo: <span class="text-[#FB7185] font-semibold">admin@walidaen.com</span> / <span class="text-[#FB7185] font-semibold">admin123</span></p>
+              </div>
+              <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                <div>
+                  <label class="block text-xs font-semibold text-stone-300 mb-1.5">Email Admin</label>
+                  <input id="login-email" type="email" value="admin@walidaen.com" required class="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-stone-100 focus:outline-none focus:border-[#E11D48] text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-stone-300 mb-1.5">Password</label>
+                  <div class="relative">
+                    <input id="login-password" type="${state.showPassword ? 'text' : 'password'}" value="admin123" required class="w-full px-4 py-2.5 pr-10 rounded-xl bg-white/[0.04] border border-white/[0.08] text-stone-100 focus:outline-none focus:border-[#E11D48] text-sm" />
+                    <button type="button" onclick="state.showPassword=!state.showPassword; render()" class="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-white">
+                      <i data-lucide="${state.showPassword ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#E11D48] to-[#DC2626] hover:brightness-110 text-white font-semibold text-sm shadow-lg shadow-rose-600/25 transition-all">
+                  Masuk Dashboard
+                </button>
+              </form>
+            </div>
+          </div>
+        `;
+      }
+
+      const editingMember = state.editingMemberId ? state.data.members.find(m => m.id === state.editingMemberId) : null;
+      const today = new Date().toISOString().slice(0, 10);
+
+      let tabContent = '';
+      if (state.adminTab === 'members') {
+        tabContent = `
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <form onsubmit="handleSaveMember(event)" class="rounded-3xl glass-card p-6 space-y-3 h-fit">
+              <div class="flex items-center justify-between mb-1">
+                <h3 class="font-bold text-stone-100 flex items-center gap-2">
+                  <i data-lucide="${editingMember ? 'edit-3' : 'plus'}" class="w-4 h-4 text-[#FB7185]"></i>
+                  ${editingMember ? 'Edit Anggota' : 'Tambah Anggota'}
+                </h3>
+                ${editingMember ? `<button type="button" onclick="state.editingMemberId=null; render()" class="text-xs text-stone-400 hover:text-white">Batal</button>` : ''}
+              </div>
+              <input id="m-name" required placeholder="Nama Lengkap" value="${escapeHtml(editingMember?.name || '')}" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+              <input id="m-nick" required placeholder="Nama Panggilan" value="${escapeHtml(editingMember?.nickname || '')}" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+              <input id="m-origin" placeholder="Asal Kota" value="${escapeHtml(editingMember?.origin || '')}" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+              <input id="m-role" placeholder="Peran di Circle" value="${escapeHtml(editingMember?.role || 'Anggota')}" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+              <input id="m-avatar" placeholder="URL Foto Profil (opsional)" value="${escapeHtml(editingMember?.avatar || '')}" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+              <input id="m-ig" placeholder="Instagram (@username)" value="${escapeHtml(editingMember?.igHandle || '')}" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+              <input id="m-tt" placeholder="TikTok (@username)" value="${escapeHtml(editingMember?.ttHandle || '')}" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+              <input id="m-followers" type="number" placeholder="Followers (angka)" value="${editingMember?.followers ?? ''}" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+              <textarea id="m-bio" rows="2" placeholder="Bio singkat..." class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white">${escapeHtml(editingMember?.bio || '')}</textarea>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#E11D48] to-[#DC2626] hover:brightness-110 text-white font-semibold text-sm">
+                ${editingMember ? 'Update Anggota' : 'Simpan Anggota'}
+              </button>
+            </form>
+
+            <div class="lg:col-span-2 rounded-3xl glass-card p-6">
+              <h3 class="font-bold text-stone-100 mb-4">Daftar Anggota (${state.data.members.length})</h3>
+              <div class="space-y-2.5">
+                ${state.data.members.map(m => `
+                  <div class="flex items-center justify-between p-3 rounded-2xl bg-white/[0.03] border border-white/[0.06] gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <img src="${escapeHtml(m.avatar)}" alt="" class="w-10 h-10 rounded-xl object-cover shrink-0" onerror="this.src='https://placehold.co/100x100/140B0E/FB7185?text=U'" />
+                      <div class="min-w-0">
+                        <p class="text-sm font-semibold text-stone-100 truncate">${escapeHtml(m.name)}</p>
+                        <p class="text-xs text-stone-400 truncate">${escapeHtml(m.role)} • ${escapeHtml(m.origin)}</p>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <button onclick="state.editingMemberId='${m.id}'; render()" class="p-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 text-rose-200" title="Edit"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
+                      <button onclick="confirmDeleteMember('${m.id}')" class="p-2 rounded-xl bg-red-600/20 hover:bg-red-600/35 text-red-300" title="Hapus"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (state.adminTab === 'gallery') {
+        tabContent = `
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <form onsubmit="handleAddPhoto(event)" class="rounded-3xl glass-card p-6 space-y-3 h-fit">
+              <h3 class="font-bold text-stone-100 flex items-center gap-2 mb-1"><i data-lucide="upload" class="w-4 h-4 text-[#FB7185]"></i> Tambah / Upload Foto</h3>
+              <div>
+                <label class="text-[11px] text-stone-400 block mb-1">Upload dari HP/Laptop (Base64)</label>
+                <input type="file" accept="image/*" onchange="handleFileUpload(event)" class="w-full text-xs text-stone-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-rose-600/25 file:text-rose-200 hover:file:bg-rose-600/40 cursor-pointer" />
+              </div>
+              <div class="text-center text-[11px] text-stone-500">— atau tempel URL gambar —</div>
+              <input id="p-url" placeholder="https://images.unsplash.com/..." class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+              <input id="p-album" required placeholder="Nama Album (bisa buat baru)" value="Ngopi Santai" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+              <input id="p-date" type="date" value="${today}" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+              <textarea id="p-caption" rows="2" placeholder="Caption foto..." class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white"></textarea>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#E11D48] to-[#DC2626] hover:brightness-110 text-white font-semibold text-sm">Tambahkan ke Galeri</button>
+            </form>
+
+            <div class="lg:col-span-2 grid grid-cols-2 sm:grid-cols-3 gap-4 h-fit">
+              ${state.data.photos.map(p => `
+                <div class="relative rounded-2xl overflow-hidden glass-card">
+                  <img src="${escapeHtml(p.url)}" alt="" class="w-full h-36 object-cover" onerror="this.src='https://placehold.co/400x300/140B0E/FB7185?text=Foto'" />
+                  <div class="p-2.5">
+                    <p class="text-xs font-semibold text-[#FB7185] truncate">${escapeHtml(p.album)}</p>
+                    <p class="text-[11px] text-stone-400 truncate">${escapeHtml(p.caption)}</p>
+                  </div>
+                  <button onclick="confirmDeletePhoto('${p.id}')" class="absolute top-2 right-2 p-1.5 rounded-lg bg-black/75 hover:bg-rose-600 text-white transition-colors">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (state.adminTab === 'savings') {
+        tabContent = `
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <form onsubmit="handleAddSaving(event)" class="rounded-3xl glass-card p-6 space-y-3 h-fit">
+              <h3 class="font-bold text-emerald-300 flex items-center gap-2"><i data-lucide="trending-up" class="w-4 h-4"></i> Catat Setoran</h3>
+              <select id="s-member" class="w-full px-3.5 py-2 rounded-xl bg-[#140B0E] border border-white/[0.08] text-sm text-white">
+                ${state.data.members.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('')}
+              </select>
+              <input id="s-amount" type="number" required placeholder="Nominal (Rp)" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+              <input id="s-date" type="date" value="${today}" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+              <input id="s-note" placeholder="Keterangan" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-semibold text-sm">Simpan Setoran</button>
+            </form>
+
+            <form onsubmit="handleAddExpense(event)" class="rounded-3xl glass-card p-6 space-y-3 h-fit">
+              <h3 class="font-bold text-[#FB7185] flex items-center gap-2"><i data-lucide="trending-down" class="w-4 h-4"></i> Catat Pengeluaran</h3>
+              <input id="e-title" required placeholder="Nama Keperluan" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+              <input id="e-amount" type="number" required placeholder="Nominal (Rp)" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+              <input id="e-date" type="date" value="${today}" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+              <input id="e-note" placeholder="Keterangan" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#E11D48] to-[#DC2626] hover:brightness-110 text-white font-semibold text-sm">Simpan Pengeluaran</button>
+            </form>
+
+            <div class="rounded-3xl glass-card p-6 space-y-3 h-fit">
+              <h3 class="font-bold text-rose-200 flex items-center gap-2"><i data-lucide="target" class="w-4 h-4 text-[#FB7185]"></i> Atur Target Tabungan</h3>
+              <input id="target-input" type="number" value="${state.data.savingsTarget}" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+              <button onclick="handleUpdateTarget()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#E11D48] to-[#DC2626] text-white font-semibold text-sm">Perbarui Target</button>
+            </div>
+          </div>
+        `;
+      } else {
+        tabContent = `
+          <form onsubmit="handleSaveHome(event)" class="max-w-xl rounded-3xl glass-card p-6 space-y-4">
+            <h3 class="font-bold text-stone-100 flex items-center gap-2"><i data-lucide="settings" class="w-4 h-4 text-[#FB7185]"></i> Edit Teks Beranda</h3>
+            <div>
+              <label class="text-xs text-stone-400">Badge Atas</label>
+              <input id="h-badge" value="${escapeHtml(state.data.homeConfig.badge)}" class="w-full mt-1 px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+            </div>
+            <div>
+              <label class="text-xs text-stone-400">Judul Besar (Hero Title)</label>
+              <input id="h-title" value="${escapeHtml(state.data.homeConfig.title)}" class="w-full mt-1 px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+            </div>
+            <div>
+              <label class="text-xs text-stone-400">Tagline</label>
+              <textarea id="h-tagline" rows="3" class="w-full mt-1 px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white">${escapeHtml(state.data.homeConfig.tagline)}</textarea>
+            </div>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#E11D48] to-[#DC2626] text-white font-semibold text-sm">Simpan Perubahan</button>
+          </form>
+        `;
+      }
+
+      return `
+        <div class="space-y-6 animate-page">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-3xl font-bold text-stone-100 tracking-tight">Dashboard Admin</h2>
+              <p class="text-stone-400 text-sm">Kelola anggota, galeri, tabungan, dan teks beranda.</p>
+            </div>
+            <button onclick="setRole('member')" class="px-4 py-2.5 rounded-xl bg-rose-600/15 hover:bg-rose-600/25 border border-rose-500/30 text-rose-200 font-semibold text-sm flex items-center gap-2 self-start">
+              <i data-lucide="log-out" class="w-4 h-4"></i> Logout Admin
+            </button>
+          </div>
+
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            ${[
+              { id: 'members', label: 'Anggota', icon: 'users' },
+              { id: 'gallery', label: 'Galeri', icon: 'image' },
+              { id: 'savings', label: 'Tabungan', icon: 'wallet' },
+              { id: 'home', label: 'Edit Beranda', icon: 'settings' }
+            ].map(t => `
+              <button onclick="state.adminTab='${t.id}'; render()" class="px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition-all ${
+                state.adminTab === t.id
+                  ? 'bg-gradient-to-r from-[#E11D48] to-[#DC2626] text-white'
+                  : 'glass-card text-stone-300 hover:bg-white/[0.08]'
+              }"><i data-lucide="${t.icon}" class="w-4 h-4"></i>${t.label}</button>
+            `).join('')}
+          </div>
+
+          ${tabContent}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // ADMIN HANDLERS
+    // =========================================================================
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const pass = document.getElementById('login-password').value;
+      if (email === 'admin@walidaen.com' && pass === 'admin123') {
+        state.userRole = 'admin';
+        showToast('Selamat datang kembali, Admin!');
+        render();
+      } else {
+        showToast('Email atau password salah!', 'error');
+      }
+    }
+
+    function handleSaveMember(e) {
+      e.preventDefault();
+      const igHandle = document.getElementById('m-ig').value.trim();
+      const ttHandle = document.getElementById('m-tt').value.trim();
+      const payload = {
+        name: document.getElementById('m-name').value.trim(),
+        nickname: document.getElementById('m-nick').value.trim(),
+        origin: document.getElementById('m-origin').value.trim() || 'Indonesia',
+        role: document.getElementById('m-role').value.trim() || 'Anggota',
+        avatar: document.getElementById('m-avatar').value.trim() || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=400&q=80',
+        igHandle,
+        instagram: igHandle ? `https://instagram.com/${igHandle.replace('@', '')}` : '#',
+        ttHandle,
+        tiktok: ttHandle ? `https://tiktok.com/@${ttHandle.replace('@', '')}` : '#',
+        followers: Number(document.getElementById('m-followers').value) || 0,
+        bio: document.getElementById('m-bio').value.trim() || 'Bagian dari keluarga besar WALIDAEN x MAJELUK.'
+      };
+      if (state.editingMemberId) {
+        state.data.members = state.data.members.map(m => m.id === state.editingMemberId ? { ...m, ...payload } : m);
+        state.editingMemberId = null;
+        showToast('Data anggota berhasil diperbarui!');
+      } else {
+        state.data.members.push({ ...payload, id: 'm' + Date.now(), joinDate: new Date().toISOString().slice(0, 10) });
+        showToast('Anggota baru berhasil ditambahkan!');
+      }
+      saveData();
+      render();
+    }
+
+    function confirmDeleteMember(id) {
+      const m = state.data.members.find(x => x.id === id);
+      if (!m) return;
+      askConfirm('Hapus Anggota?', `Yakin ingin menghapus ${m.name} dari circle?`, () => {
+        state.data.members = state.data.members.filter(x => x.id !== id);
+        saveData();
+        showToast('Anggota dihapus.');
+        render();
+      });
+    }
+
+    function handleFileUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.uploadedPhotoBase64 = reader.result;
+        showToast('File foto siap ditambahkan!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleAddPhoto(e) {
+      e.preventDefault();
+      const urlInput = document.getElementById('p-url').value.trim();
+      const finalUrl = state.uploadedPhotoBase64 || urlInput;
+      if (!finalUrl) return showToast('Pilih file foto atau isi URL gambar!', 'error');
+      state.data.photos.unshift({
+        id: 'p' + Date.now(),
+        url: finalUrl,
+        album: document.getElementById('p-album').value.trim() || 'Umum',
+        date: document.getElementById('p-date').value || new Date().toISOString().slice(0, 10),
+        caption: document.getElementById('p-caption').value.trim() || 'Momen seru bersama circle.'
+      });
+      state.uploadedPhotoBase64 = '';
+      saveData();
+      showToast('Foto berhasil ditambahkan ke galeri!');
+      render();
+    }
+
+    function confirmDeletePhoto(id) {
+      askConfirm('Hapus Foto?', 'Foto ini akan dihapus permanen dari galeri.', () => {
+        state.data.photos = state.data.photos.filter(p => p.id !== id);
+        saveData();
+        showToast('Foto berhasil dihapus.');
+        render();
+      });
+    }
+
+    function handleAddSaving(e) {
+      e.preventDefault();
+      state.data.savings.unshift({
+        id: 's' + Date.now(),
+        memberId: document.getElementById('s-member').value,
+        amount: Number(document.getElementById('s-amount').value),
+        date: document.getElementById('s-date').value,
+        note: document.getElementById('s-note').value.trim() || 'Setoran tabungan'
+      });
+      saveData();
+      showToast('Setoran tabungan berhasil dicatat!');
+      render();
+    }
+
+    function handleAddExpense(e) {
+      e.preventDefault();
+      state.data.expenses.unshift({
+        id: 'e' + Date.now(),
+        title: document.getElementById('e-title').value.trim(),
+        amount: Number(document.getElementById('e-amount').value),
+        date: document.getElementById('e-date').value,
+        note: document.getElementById('e-note').value.trim() || 'Pengeluaran circle'
+      });
+      saveData();
+      showToast('Pengeluaran berhasil dicatat!');
+      render();
+    }
+
+    function handleUpdateTarget() {
+      const val = Number(document.getElementById('target-input').value);
+      if (val > 0) {
+        state.data.savingsTarget = val;
+        saveData();
+        showToast('Target tabungan diperbarui!');
+      }
+    }
+
+    function handleSaveHome(e) {
+      e.preventDefault();
+      state.data.homeConfig = {
+        badge: document.getElementById('h-badge').value.trim(),
+        title: document.getElementById('h-title').value.trim(),
+        tagline: document.getElementById('h-tagline').value.trim()
+      };
+      saveData();
+      showToast('Teks beranda berhasil disimpan!');
+    }
+
+    // Keyboard navigation for Lightbox
+    window.addEventListener('keydown', (e) => {
+      if (state.lightboxIndex !== null) {
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowLeft') navigateLightbox(-1);
+        if (e.key === 'ArrowRight') navigateLightbox(1);
+      }
+    });
+
+    // =========================================================================
+    // MAIN RENDER
+    // =========================================================================
+    function render() {
+      renderNavigation();
+      const app = document.getElementById('app-content');
+      if (state.activeTab === 'home') app.innerHTML = renderHome();
+      else if (state.activeTab === 'gallery') app.innerHTML = renderGallery();
+      else if (state.activeTab === 'members') app.innerHTML = renderMembers();
+      else if (state.activeTab === 'savings') app.innerHTML = renderSavings();
+      else if (state.activeTab === 'admin') app.innerHTML = renderAdmin();
+
+      lucide.createIcons();
+      animateCounters();
+    }
+
+    window.addEventListener('DOMContentLoaded', render);
+  </script>
+</body>
+</html>
