@@ -249,9 +249,14 @@
       return n >= 1000 ? (n / 1000).toFixed(1).replace('.0', '') + 'K' : String(n);
     };
 
-    const escapeHtml = (str) => String(str || '').replace(/[&<>"']/g, (m) => ({
-      '&': '&', '<': '<', '>': '>', '"': '"', "'": '''
-    }[m]));
+   const escapeHtml = (str) => {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+};
 
     const getTotals = () => {
       const totalSavings = state.data.savings.reduce((sum, s) => sum + Number(s.amount || 0), 0);
