@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="id" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login Anggota — WALIDAEN x MAJELUK FAMILY</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/tailwind.css" />
+</head>
+<body class="min-h-screen relative selection:bg-rose-600/40 selection:text-white pb-24 md:pb-16">
+  <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+    <div class="ambient-orb absolute -top-52 -left-32 w-[38rem] h-[38rem] rounded-full bg-[#E11D48]/18 blur-[150px]"></div>
+    <div class="ambient-orb absolute top-[24%] -right-36 w-[34rem] h-[34rem] rounded-full bg-[#DC2626]/14 blur-[150px]" style="animation-delay: 4s;"></div>
+  </div>
+
+  <header id="site-header" class="sticky top-0 z-40 px-4 sm:px-6 pt-3 pb-2"></header>
+  <main id="app-content" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-10"></main>
+  <nav id="mobile-nav" class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#10080B]/92 backdrop-blur-2xl border-t border-white/[0.08] px-2 py-2 flex items-center justify-around shadow-[0_-10px_30px_rgba(0,0,0,0.5)]"></nav>
+
+  <!-- CONFIRM DELETE MODAL -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-[#090507]/85 backdrop-blur-md items-center justify-center p-4">
+    <div class="max-w-sm w-full rounded-3xl bg-[#140B0E] border border-white/[0.1] p-6 text-center shadow-2xl animate-page">
+      <div class="w-12 h-12 mx-auto mb-4 rounded-2xl bg-rose-600/20 border border-rose-500/30 flex items-center justify-center text-rose-400">
+        <i data-lucide="trash-2" class="w-5 h-5"></i>
+      </div>
+      <h3 id="confirm-title" class="text-lg font-bold text-stone-100 mb-1">Konfirmasi Hapus</h3>
+      <p id="confirm-desc" class="text-sm text-stone-400 mb-6">Yakin ingin menghapus data ini?</p>
+      <div class="flex gap-3">
+        <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-stone-200 font-semibold text-sm">Batal</button>
+        <button id="confirm-yes-btn" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-[#E11D48] to-[#DC2626] hover:brightness-110 text-white font-semibold text-sm">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    let adminTab = 'members';
+    let editingMemberId = null;
+    let editingPhotoId = null;
+    let editingWishlistId = null;
+    let uploadedFile = null;
+    let showPassword = false;
+    let loginIdentifier = '';
+    let confirmCallback = null;
+
+    function askConfirm(title, desc, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-desc').textContent = desc;
+      confirmCallback = onConfirm;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('confirm-yes-btn').onclick = () => {
+        if (confirmCallback) confirmCallback();
+        closeConfirmModal();
+      };
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      confirmCallback = null;
+    }
+
+    function renderPage() {
+      const container = document.getElementById('app-content');
+
+      if (!appState.session) {
+        container.innerHTML = `
+          <div class="min-h-[60vh] flex items-center justify-center px-4 animate-page">
+            <div class="max-w-md w-full rounded-3xl glass-card p-8 shadow-2xl">
+              <div class="text-center mb-6">
+                <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-[#FB7185] via-[#E11D48] to-[#DC2626] flex items-center justify-center shadow-lg shadow-rose-600/30">
+                  <i data-lucide="shield-check" class="w-7 h-7 text-white"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-stone-100">Login Anggota</h2>
+                <p class="text-xs text-stone-400 mt-1">Masukkan nama lengkap atau nama panggilan kamu yang terdaftar sebagai anggota, lalu password.</p>
+              </div>
+              <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                <div>
+                  <label class="block text-xs font-semibold text-stone-300 mb-1.5">Nama Lengkap / Panggilan</label>
+                  <input id="login-email" type="text" autocomplete="username" placeholder="Nama lengkap atau panggilan" value="${escapeHtml(loginIdentifier)}" required class="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-stone-100 focus:outline-none focus:border-[#E11D48] text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-stone-300 mb-1.5">Password</label>
+                  <div class="relative">
+                    <input id="login-password" type="${showPassword ? 'text' : 'password'}" placeholder="••••••••" class="w-full px-4 py-2.5 pr-10 rounded-xl bg-white/[0.04] border border-white/[0.08] text-stone-100 focus:outline-none focus:border-[#E11D48] text-sm" />
+                    <button type="button" onclick="showPassword=!showPassword; loginIdentifier=document.getElementById('login-email').value; renderPage()" class="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-white">
+                      <i data-lucide="${showPassword ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+                <button type="submit" id="btn-login-submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#E11D48] to-[#DC2626] hover:brightness-110 text-white font-semibold text-sm shadow-lg shadow-rose-600/25 transition-all">
+                  Masuk
+                </button>
+              </form>
+            </div>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      if (appState.userRole !== 'admin') {
+        container.innerHTML = `
+          <div class="min-h-[60vh] flex items-center justify-center px-4 animate-page">
+            <div class="max-w-md w-full rounded-3xl glass-card p-8 text-center shadow-2xl">
+              <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-white/[0.06] border border-white/[0.1] flex items-center justify-center text-[#FB7185]">
+                <i data-lucide="user-check" class="w-7 h-7"></i>
+              </div>
+              <h2 class="text-xl font-bold text-stone-100 mb-1">Login sebagai Anggota</h2>
+              <p class="text-xs text-stone-400 mb-6">${escapeHtml(appState.session.user.email)}</p>
+              <p class="text-sm text-stone-300 mb-6">Kamu sudah memiliki akses penuh untuk melihat Tabungan Bersama. Hanya akun dengan role <strong>Admin</strong> yang dapat mengubah data.</p>
+              <button onclick="appLogout()" class="w-full py-2.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/35 border border-rose-500/30 text-rose-200 font-semibold text-sm">
+                Logout
+              </button>
+            </div>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      const editingMember = editingMemberId ? appState.data.members.find(m => m.id === editingMemberId) : null;
+      const editingPhoto = editingPhotoId ? appState.data.photos.find(p => p.id === editingPhotoId) : null;
+      const editingWish = editingWishlistId ? appState.data.wishlist.find(w => w.id === editingWishlistId) : null;
+      const today = new Date().toISOString().slice(0, 10);
+
+      const totalSavings = appState.data.savings.reduce((s, x) => s + Number(x.amount || 0), 0);
+      const totalExpenses = appState.data.expenses.reduce((s, x) => s + Number(x.amount || 0), 0);
+      const balance = Math.max(0, totalSavings - totalExpenses);
+      const target = Number(appState.data.savingsTarget) || 1;
+      const percent = Math.max(0, Math.min(100, Math.round((balance / target) * 100)));
+
+      let tabContent = '';
+      if (adminTab === 'members') {
+        tabContent = `
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <form onsubmit="handleSaveMember(event)" class="rounded-3xl glass-card p-6 space-y-3 h-fit">
+              <div class="flex items-center justify-between mb-1">
+                <h3 class="font-bold text-stone-100 flex items-center gap-2">
+                  <i data-lucide="${editingMember ? 'edit-3' : 'plus'}" class="w-4 h-4 text-[#FB7185]"></i>
+                  ${editingMember ? 'Edit Anggota' : 'Tambah Anggota'}
+                </h3>
+                ${editingMember ? `<button type="button" onclick="editingMemberId=null; renderPage()" class="text-xs text-stone-400 hover:text-white">Batal</button>` : ''}
+              </div>
+              <input id="m-name" required placeholder="Nama Lengkap" value="${escapeHtml(editingMember?.name || '')}" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+              <input id="m-nick" required placeholder="Nama Panggilan" value="${escapeHtml(editingMember?.nickname || '')}" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+              <input id="m-origin" placeholder="Asal Kota" value="${escapeHtml(editingMember?.origin || '')}" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+              <input id="m-role" placeholder="Peran di Circle" value="${escapeHtml(editingMember?.role || 'Anggota')}" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+              <input id="m-avatar" placeholder="URL Foto Profil (opsional)" value="${escapeHtml(editingMember?.avatar && !editingMember.avatar.startsWith('data:') ? editingMember.avatar : '')}" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+              <input id="m-ig" placeholder="Instagram (@username)" value="${escapeHtml(editingMember?.igHandle || '')}" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+              <input id="m-tt" placeholder="TikTok (@username)" value="${escapeHtml(editingMember?.ttHandle || '')}" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+              <input id="m-followers" type="number" placeholder="Followers (angka)" value="${editingMember?.followers ?? ''}" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+              <textarea id="m-bio" rows="2" placeholder="Bio singkat..." class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white">${escapeHtml(editingMember?.bio || '')}</textarea>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#E11D48] to-[#DC2626] hover:brightness-110 text-white font-semibold text-sm">
+                ${editingMember ? 'Update Anggota' : 'Simpan Anggota'}
+              </button>
+            </form>
+
+            <div class="lg:col-span-2 rounded-3xl glass-card p-6">
+              <h3 class="font-bold text-stone-100 mb-4">Daftar Anggota (${appState.data.members.length})</h3>
+              <div class="space-y-2.5">
+                ${appState.data.members.length === 0 ? `<p class="text-sm text-stone-400">Belum ada anggota.</p>` : appState.data.members.map(m => `
+                  <div class="flex items-center justify-between p-3 rounded-2xl bg-white/[0.03] border border-white/[0.06] gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <img loading="lazy" decoding="async" src="${escapeHtml(m.avatar)}" alt="" class="w-10 h-10 rounded-xl object-cover shrink-0" onerror="this.onerror=null;this.src=DEFAULT_AVATAR;" />
+                      <div class="min-w-0">
+                        <p class="text-sm font-semibold text-stone-100 truncate">${escapeHtml(m.name)}</p>
+                        <p class="text-xs text-stone-400 truncate">${escapeHtml(m.role)} • ${escapeHtml(m.origin)}</p>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <button onclick="editingMemberId='${m.id}'; renderPage()" class="p-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 text-rose-200"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
+                      <button onclick="confirmDeleteMember('${m.id}')" class="p-2 rounded-xl bg-red-600/20 hover:bg-red-600/35 text-red-300"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (adminTab === 'gallery') {
+        tabContent = `
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <form onsubmit="handleSavePhoto(event)" class="rounded-3xl glass-card p-6 space-y-3 h-fit">
+              <div class="flex items-center justify-between mb-1">
+                <h3 class="font-bold text-stone-100 flex items-center gap-2">
+                  <i data-lucide="${editingPhoto ? 'edit-3' : 'upload'}" class="w-4 h-4 text-[#FB7185]"></i>
+                  ${editingPhoto ? 'Edit Foto Galeri' : 'Upload Foto ke Supabase'}
+                </h3>
+                ${editingPhoto ? `<button type="button" onclick="editingPhotoId=null; uploadedFile=null; renderPage()" class="text-xs text-stone-400 hover:text-white">Batal</button>` : ''}
+              </div>
+              <div>
+                <label class="text-[11px] text-stone-400 block mb-1">${editingPhoto ? 'Ganti file foto (opsional)' : 'Pilih dari HP/Laptop (Bucket: gallery)'}</label>
+                <input type="file" accept="image/*" onchange="handleFileUpload(event)" class="w-full text-xs text-stone-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-rose-600/25 file:text-rose-200 hover:file:bg-rose-600/40 cursor-pointer" />
+              </div>
+              <div class="text-center text-[11px] text-stone-500">— atau tempel URL gambar —</div>
+              <input id="p-url" placeholder="https://images.unsplash.com/..." value="${escapeHtml(editingPhoto?.url && !editingPhoto.url.startsWith('data:') ? editingPhoto.url : '')}" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+              <input id="p-album" required placeholder="Nama Album" value="${escapeHtml(editingPhoto?.album || 'Nongkrong')}" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+              <input id="p-date" type="date" value="${escapeHtml(editingPhoto?.date || today)}" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+              <textarea id="p-caption" rows="2" placeholder="Caption foto..." class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white">${escapeHtml(editingPhoto?.caption || '')}</textarea>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#E11D48] to-[#DC2626] hover:brightness-110 text-white font-semibold text-sm">
+                ${editingPhoto ? 'Update Foto' : 'Upload & Simpan'}
+              </button>
+            </form>
+
+            <div class="lg:col-span-2 grid grid-cols-2 sm:grid-cols-3 gap-4 h-fit">
+              ${appState.data.photos.map(p => `
+                <div class="relative rounded-2xl overflow-hidden glass-card ${editingPhotoId === p.id ? 'ring-2 ring-[#FB7185]' : ''}">
+                  <img loading="lazy" decoding="async" src="${escapeHtml(p.url)}" alt="" class="w-full h-36 object-cover" onerror="this.onerror=null;this.src=DEFAULT_PHOTO;" />
+                  <div class="p-2.5">
+                    <p class="text-xs font-semibold text-[#FB7185] truncate">${escapeHtml(p.album)}</p>
+                    <p class="text-[11px] text-stone-400 truncate">${escapeHtml(p.caption)}</p>
+                  </div>
+                  <div class="absolute top-2 right-2 flex items-center gap-1.5">
+                    <button onclick="editingPhotoId='${p.id}'; uploadedFile=null; renderPage(); window.scrollTo({top:0,behavior:'smooth'})" title="Edit Foto" class="p-1.5 rounded-lg bg-black/75 hover:bg-rose-500 text-white">
+                      <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <button onclick="confirmDeletePhoto('${p.id}')" title="Hapus Foto" class="p-1.5 rounded-lg bg-black/75 hover:bg-red-600 text-white">
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (adminTab === 'savings') {
+        tabContent = `
+          <div class="space-y-6">
+            <!-- RINGKASAN DANA / SALDO DI DASHBOARD ADMIN -->
+            <div class="rounded-3xl bg-gradient-to-br from-[#2B0A13]/60 via-[#11080B]/88 to-[#1F0709]/65 border border-rose-500/[0.16] p-6">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-4">
+                <div>
+                  <p class="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-1">Sisa Saldo Bersih</p>
+                  <p class="text-2xl sm:text-3xl font-extrabold text-white tabular-nums">${formatRupiah(balance)}</p>
+                </div>
+                <div>
+                  <p class="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-1">Total Masuk</p>
+                  <p class="text-xl font-bold text-emerald-300 tabular-nums">${formatRupiah(totalSavings)}</p>
+                </div>
+                <div>
+                  <p class="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-1">Total Pengeluaran</p>
+                  <p class="text-xl font-bold text-[#FB7185] tabular-nums">${formatRupiah(totalExpenses)}</p>
+                </div>
+              </div>
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="text-stone-300">Progress menuju target <strong class="text-white">${formatRupiah(target)}</strong></span>
+                <span class="font-bold text-[#FB7185]">${percent}%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-white/[0.08] overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-r from-[#DC2626] via-[#E11D48] to-[#FB7185] transition-all duration-700" style="width: ${percent}%"></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <form onsubmit="handleAddSaving(event)" class="rounded-3xl glass-card p-6 space-y-3 h-fit">
+                <h3 class="font-bold text-emerald-300 flex items-center gap-2"><i data-lucide="trending-up" class="w-4 h-4"></i> Catat Setoran</h3>
+                <div>
+                  <label class="text-[11px] text-stone-400 block mb-1">Nama Anggota</label>
+                  <select id="s-member" class="w-full px-3.5 py-2 rounded-xl bg-[#140B0E] border border-white/[0.08] text-sm text-white">
+                    ${appState.data.members.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[11px] text-stone-400 block mb-1">Alokasikan ke...</label>
+                  <select id="s-wishlist" class="w-full px-3.5 py-2 rounded-xl bg-[#140B0E] border border-white/[0.08] text-sm text-white">
+                    <option value="">Tabungan Umum / Kas</option>
+                    ${appState.data.wishlist.filter(w => !w.isPurchased).map(w => `<option value="${w.id}">Wishlist: ${escapeHtml(w.name)}</option>`).join('')}
+                  </select>
+                </div>
+                <input id="s-amount" type="number" required placeholder="Nominal (Rp)" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+                <input id="s-date" type="date" value="${today}" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+                <input id="s-note" placeholder="Keterangan" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-semibold text-sm">Simpan Setoran</button>
+              </form>
+
+              <form onsubmit="handleAddExpense(event)" class="rounded-3xl glass-card p-6 space-y-3 h-fit">
+                <h3 class="font-bold text-[#FB7185] flex items-center gap-2"><i data-lucide="trending-down" class="w-4 h-4"></i> Catat Pengeluaran</h3>
+                <input id="e-title" required placeholder="Nama Keperluan" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+                <input id="e-amount" type="number" required placeholder="Nominal (Rp)" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+                <input id="e-date" type="date" value="${today}" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+                <input id="e-note" placeholder="Keterangan" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#E11D48] to-[#DC2626] hover:brightness-110 text-white font-semibold text-sm">Simpan Pengeluaran</button>
+              </form>
+
+              <div class="rounded-3xl glass-card p-6 space-y-3 h-fit">
+                <h3 class="font-bold text-rose-200 flex items-center gap-2"><i data-lucide="target" class="w-4 h-4 text-[#FB7185]"></i> Atur Target Tabungan</h3>
+                <input id="target-input" type="number" value="${appState.data.savingsTarget}" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+                <button onclick="handleUpdateTarget()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#E11D48] to-[#DC2626] text-white font-semibold text-sm">Perbarui Target</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <form onsubmit="handleSaveWishlist(event)" class="rounded-3xl glass-card p-6 space-y-3 h-fit">
+                <div class="flex items-center justify-between mb-1">
+                  <h3 class="font-bold text-stone-100 flex items-center gap-2">
+                    <i data-lucide="shopping-bag" class="w-4 h-4 text-[#FB7185]"></i>
+                    ${editingWish ? 'Edit Item Belanja' : 'Tambah List Belanja'}
+                  </h3>
+                  ${editingWish ? `<button type="button" onclick="editingWishlistId=null; renderPage()" class="text-xs text-stone-400 hover:text-white">Batal</button>` : ''}
+                </div>
+                <input id="w-name" required placeholder="Nama barang / kebutuhan" value="${escapeHtml(editingWish?.name || '')}" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+                <input id="w-price" type="number" required placeholder="Estimasi Harga (Rp)" value="${editingWish?.estimatedPrice ?? ''}" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+                <input id="w-note" placeholder="Catatan singkat (opsional)" value="${escapeHtml(editingWish?.note || '')}" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#E11D48] to-[#DC2626] hover:brightness-110 text-white font-semibold text-sm">
+                  ${editingWish ? 'Update Item' : 'Tambah ke List'}
+                </button>
+              </form>
+
+              <div class="lg:col-span-2 rounded-3xl glass-card p-6">
+                <h3 class="font-bold text-stone-100 mb-4">Daftar Belanja Circle (${appState.data.wishlist.length})</h3>
+                <div class="space-y-2.5">
+                  ${appState.data.wishlist.length === 0
+                    ? `<p class="text-sm text-stone-400">Belum ada item di list belanja.</p>`
+                    : appState.data.wishlist.map(w => {
+                      const allocatedTotal = appState.data.savings.filter(s => s.wishlistId === w.id).reduce((sum, s) => sum + Number(s.amount || 0), 0);
+                      return `
+                      <div class="flex items-center justify-between p-3.5 rounded-2xl border gap-3 ${
+                        w.isPurchased ? 'bg-emerald-500/[0.06] border-emerald-500/25' : 'bg-white/[0.03] border-white/[0.06]'
+                      }">
+                        <div class="flex items-center gap-3 min-w-0">
+                          <button onclick="toggleWishlistPurchased('${w.id}', ${!w.isPurchased})" title="${w.isPurchased ? 'Batalkan ceklis' : 'Tandai sudah dibeli'}" class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                            w.isPurchased
+                              ? 'bg-emerald-500 text-stone-950 hover:bg-emerald-400'
+                              : 'bg-white/[0.06] border border-white/[0.15] text-stone-400 hover:border-emerald-400 hover:text-emerald-300'
+                          }">
+                            <i data-lucide="check" class="w-4 h-4"></i>
+                          </button>
+                          <div class="min-w-0">
+                            <p class="text-sm font-semibold truncate ${w.isPurchased ? 'text-emerald-200 line-through' : 'text-stone-100'}">${escapeHtml(w.name)}</p>
+                            <p class="text-xs text-stone-400 truncate">Estimasi ${formatRupiah(w.estimatedPrice)} • Terkumpul <strong class="text-rose-300">${formatRupiah(allocatedTotal)}</strong> ${w.note ? '• ' + escapeHtml(w.note) : ''}</p>
+                          </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                          <button onclick="editingWishlistId='${w.id}'; renderPage()" class="p-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 text-rose-200"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
+                          <button onclick="confirmDeleteWishlist('${w.id}')" class="p-2 rounded-xl bg-red-600/20 hover:bg-red-600/35 text-red-300"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        </div>
+                      </div>
+                    `;}).join('')
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        tabContent = `
+          <form onsubmit="handleSaveHome(event)" class="max-w-xl rounded-3xl glass-card p-6 space-y-4">
+            <h3 class="font-bold text-stone-100 flex items-center gap-2"><i data-lucide="settings" class="w-4 h-4 text-[#FB7185]"></i> Edit Teks Beranda</h3>
+            <div>
+              <label class="text-xs text-stone-400">Judul Besar (Site Name)</label>
+              <input id="h-title" value="${escapeHtml(appState.data.homeConfig.title)}" class="w-full mt-1 px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+            </div>
+            <div>
+              <label class="text-xs text-stone-400">Tagline</label>
+              <textarea id="h-tagline" rows="3" class="w-full mt-1 px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white">${escapeHtml(appState.data.homeConfig.tagline)}</textarea>
+            </div>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#E11D48] to-[#DC2626] text-white font-semibold text-sm">Simpan Perubahan</button>
+          </form>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="space-y-6 animate-page">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-3xl font-bold text-stone-100 tracking-tight">Dashboard Admin</h2>
+              <p class="text-stone-400 text-sm">Terhubung real-time ke Supabase (${escapeHtml(appState.session.user.email)}).</p>
+            </div>
+            <button onclick="appLogout()" class="px-4 py-2.5 rounded-xl bg-rose-600/15 hover:bg-rose-600/25 border border-rose-500/30 text-rose-200 font-semibold text-sm flex items-center gap-2 self-start">
+              <i data-lucide="log-out" class="w-4 h-4"></i> Logout Admin
+            </button>
+          </div>
+
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            ${[
+              { id: 'members', label: 'Anggota', icon: 'users' },
+              { id: 'gallery', label: 'Galeri', icon: 'image' },
+              { id: 'savings', label: 'Tabungan', icon: 'wallet' },
+              { id: 'home', label: 'Edit Beranda', icon: 'settings' }
+            ].map(t => `
+              <button onclick="adminTab='${t.id}'; renderPage()" class="px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition-all ${
+                adminTab === t.id
+                  ? 'bg-gradient-to-r from-[#E11D48] to-[#DC2626] text-white'
+                  : 'glass-card text-stone-300 hover:bg-white/[0.08]'
+              }"><i data-lucide="${t.icon}" class="w-4 h-4"></i>${t.label}</button>
+            `).join('')}
+          </div>
+
+          ${tabContent}
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      let email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      if (!password) return showToast('Password wajib diisi.', 'error');
+      // Anggota login pakai nama lengkap atau nama panggilan yang ada di daftar anggota
+      if (!email.includes('@')) {
+        const clean = n => n.toLowerCase().replace(/[^a-z0-9]/g, '');
+        const typed = clean(email);
+        // Cocokkan dengan nama lengkap ATAU nama panggilan
+        const matches = typed ? appState.data.members.filter(m => clean(m.name) === typed || clean(m.nickname) === typed) : [];
+        if (!matches.length) return showToast('Nama tidak terdaftar sebagai anggota.', 'error');
+        if (matches.length > 1) return showToast('Nama panggilan dipakai lebih dari satu anggota. Gunakan nama lengkap.', 'error');
+        const member = matches[0];
+        email = clean(member.name) + '@walidaen.example';
+      }
+      const btn = document.getElementById('btn-login-submit');
+      btn.disabled = true;
+      btn.textContent = 'Memproses...';
+
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        showToast('Login gagal. Periksa nama dan password.', 'error');
+        btn.disabled = false;
+        btn.textContent = 'Masuk';
+        return;
+      }
+
+      appState.session = data.session;
+      await loadUserRole();
+      await fetchAllData();
+      injectShell('admin');
+      renderPage();
+      showToast(appState.userRole === 'admin' ? 'Selamat datang, Admin!' : 'Berhasil login sebagai Anggota!');
+    }
+
+    async function handleSaveMember(e) {
+      e.preventDefault();
+      const payload = {
+        name: document.getElementById('m-name').value.trim(),
+        nickname: document.getElementById('m-nick').value.trim(),
+        origin: document.getElementById('m-origin').value.trim() || 'Indonesia',
+        role_in_circle: document.getElementById('m-role').value.trim() || 'Anggota',
+        photo_url: document.getElementById('m-avatar').value.trim() || '',
+        instagram: document.getElementById('m-ig').value.trim(),
+        tiktok: document.getElementById('m-tt').value.trim(),
+        followers_count: Number(document.getElementById('m-followers').value) || 0,
+        bio: document.getElementById('m-bio').value.trim() || ''
+      };
+
+      let error;
+      if (editingMemberId) {
+        ({ error } = await sb.from('members').update(payload).eq('id', editingMemberId));
+        editingMemberId = null;
+      } else {
+        ({ error } = await sb.from('members').insert([payload]));
+      }
+
+      if (error) return showToast('Gagal menyimpan anggota: ' + error.message, 'error');
+      showToast('Data anggota tersimpan di Supabase!');
+      await fetchAllData();
+      renderPage();
+    }
+
+    function confirmDeleteMember(id) {
+      const m = appState.data.members.find(x => x.id === id);
+      if (!m) return;
+      askConfirm('Hapus Anggota?', `Yakin ingin menghapus ${m.name} dari circle?`, async () => {
+        const { error } = await sb.from('members').delete().eq('id', id);
+        if (error) return showToast('Gagal menghapus: ' + error.message, 'error');
+        showToast('Anggota dihapus.');
+        await fetchAllData();
+        renderPage();
+      });
+    }
+
+    function handleFileUpload(e) {
+      const file = e.target.files[0];
+      if (file) {
+        uploadedFile = file;
+        showToast(`File siap diupload: ${file.name}`);
+      }
+    }
+
+    // Kecilkan foto (maks. 1600px) sebelum diupload
+    async function compressImage(file) {
+      if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
+      try {
+        const bmp = await createImageBitmap(file);
+        const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(bmp.width * scale);
+        canvas.height = Math.round(bmp.height * scale);
+        canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height);
+        const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.82));
+        if (!blob || blob.size >= file.size) return file;
+        return new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' });
+      } catch (e) {
+        return file;
+      }
+    }
+
+    async function handleSavePhoto(e) {
+      e.preventDefault();
+      let finalUrl = document.getElementById('p-url').value.trim();
+
+      if (uploadedFile) {
+        uploadedFile = await compressImage(uploadedFile);
+        const fileExt = uploadedFile.name.split('.').pop();
+        const filePath = `photos/${Date.now()}_${Math.random().toString(36).slice(2)}.${fileExt}`;
+        const { error: upErr } = await sb.storage.from('gallery').upload(filePath, uploadedFile);
+        if (upErr) return showToast('Upload gagal: ' + upErr.message, 'error');
+        const { data: pub } = sb.storage.from('gallery').getPublicUrl(filePath);
+        finalUrl = pub.publicUrl;
+      }
+
+      if (!finalUrl) return showToast('Pilih file foto atau isi URL gambar!', 'error');
+
+      const payload = {
+        image_url: finalUrl,
+        album_name: document.getElementById('p-album').value.trim() || 'Umum',
+        photo_date: document.getElementById('p-date').value || new Date().toISOString().slice(0, 10),
+        caption: document.getElementById('p-caption').value.trim() || ''
+      };
+
+      let error;
+      if (editingPhotoId) {
+        ({ error } = await sb.from('photos').update(payload).eq('id', editingPhotoId));
+        editingPhotoId = null;
+      } else {
+        ({ error } = await sb.from('photos').insert([payload]));
+      }
+
+      if (error) return showToast('Gagal menyimpan foto: ' + error.message, 'error');
+      uploadedFile = null;
+      showToast('Foto berhasil disimpan!');
+      await fetchAllData();
+      renderPage();
+    }
+
+    function confirmDeletePhoto(id) {
+      askConfirm('Hapus Foto?', 'Foto ini akan dihapus permanen dari galeri.', async () => {
+        const { error } = await sb.from('photos').delete().eq('id', id);
+        if (error) return showToast('Gagal menghapus foto: ' + error.message, 'error');
+        showToast('Foto berhasil dihapus.');
+        await fetchAllData();
+        renderPage();
+      });
+    }
+
+    async function handleAddSaving(e) {
+      e.preventDefault();
+      const memberId = document.getElementById('s-member').value;
+      const member = appState.data.members.find(m => m.id === memberId);
+      const wishlistId = document.getElementById('s-wishlist').value || null;
+      const wish = wishlistId ? appState.data.wishlist.find(w => w.id === wishlistId) : null;
+      const defaultNote = wish ? `Untuk: ${wish.name}` : 'Setoran tabungan umum';
+
+      const { error } = await sb.from('savings_transactions').insert([{
+        type: 'deposit',
+        member_id: memberId || null,
+        member_name: member ? member.name : 'Anggota',
+        wishlist_id: wishlistId,
+        amount: Number(document.getElementById('s-amount').value),
+        tx_date: document.getElementById('s-date').value,
+        note: document.getElementById('s-note').value.trim() || defaultNote
+      }]);
+      if (error) return showToast('Gagal mencatat setoran: ' + error.message, 'error');
+      showToast(wish ? `Setoran dialokasikan ke ${wish.name}!` : 'Setoran tabungan tersimpan!');
+      await fetchAllData();
+      renderPage();
+    }
+
+    async function handleAddExpense(e) {
+      e.preventDefault();
+      const { error } = await sb.from('savings_transactions').insert([{
+        type: 'expense',
+        member_id: null,
+        member_name: document.getElementById('e-title').value.trim(),
+        amount: Number(document.getElementById('e-amount').value),
+        tx_date: document.getElementById('e-date').value,
+        note: document.getElementById('e-note').value.trim() || 'Pengeluaran circle'
+      }]);
+      if (error) return showToast('Gagal mencatat pengeluaran: ' + error.message, 'error');
+      showToast('Pengeluaran tersimpan!');
+      await fetchAllData();
+      renderPage();
+    }
+
+    async function handleUpdateTarget() {
+      const val = Number(document.getElementById('target-input').value);
+      if (val <= 0) return;
+      const { error } = await sb.from('app_settings').update({ savings_target: val }).eq('id', 1);
+      if (error) return showToast('Gagal update target: ' + error.message, 'error');
+      showToast('Target tabungan diperbarui!');
+      await fetchAllData();
+      renderPage();
+    }
+
+    async function handleSaveWishlist(e) {
+      e.preventDefault();
+      const payload = {
+        name: document.getElementById('w-name').value.trim(),
+        estimated_price: Number(document.getElementById('w-price').value) || 0,
+        note: document.getElementById('w-note').value.trim()
+      };
+
+      let error;
+      if (editingWishlistId) {
+        ({ error } = await sb.from('wishlist_items').update(payload).eq('id', editingWishlistId));
+        editingWishlistId = null;
+      } else {
+        ({ error } = await sb.from('wishlist_items').insert([payload]));
+      }
+
+      if (error) return showToast('Gagal menyimpan item: ' + error.message, 'error');
+      showToast('Daftar belanja diperbarui!');
+      await fetchAllData();
+      renderPage();
+    }
+
+    async function toggleWishlistPurchased(id, newStatus) {
+      const payload = {
+        is_purchased: newStatus,
+        purchased_date: newStatus ? new Date().toISOString().slice(0, 10) : null
+      };
+      const { error } = await sb.from('wishlist_items').update(payload).eq('id', id);
+      if (error) return showToast('Gagal mengubah status: ' + error.message, 'error');
+      showToast(newStatus ? 'Mantap! Item ditandai sudah dibeli.' : 'Status dikembalikan ke belum dibeli.');
+      await fetchAllData();
+      renderPage();
+    }
+
+    function confirmDeleteWishlist(id) {
+      askConfirm('Hapus Item Belanja?', 'Item ini akan dihapus dari daftar target belanja.', async () => {
+        const { error } = await sb.from('wishlist_items').delete().eq('id', id);
+        if (error) return showToast('Gagal menghapus item: ' + error.message, 'error');
+        showToast('Item dihapus.');
+        await fetchAllData();
+        renderPage();
+      });
+    }
+
+    async function handleSaveHome(e) {
+      e.preventDefault();
+      const { error } = await sb.from('app_settings').update({
+        site_name: document.getElementById('h-title').value.trim(),
+        tagline: document.getElementById('h-tagline').value.trim()
+      }).eq('id', 1);
+      if (error) return showToast('Gagal menyimpan beranda: ' + error.message, 'error');
+      showToast('Teks beranda berhasil diperbarui!');
+      await fetchAllData();
+      renderPage();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => initApp('admin', renderPage));
+  </script>
+</body>
+</html>

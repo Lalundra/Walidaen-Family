@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WALIDAEN x MAJELUK FAMILY — Beranda</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/tailwind.css" />
+  <style>
+    .bg-grid-subtle {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+    .mask-radial {
+      mask-image: radial-gradient(ellipse 75% 65% at 50% 40%, #000 35%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 40%, #000 35%, transparent 100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen relative selection:bg-rose-600/40 selection:text-white pb-24 md:pb-12 flex flex-col">
+  <!-- Ambient Background -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+    <div class="absolute inset-0 bg-grid-subtle mask-radial"></div>
+    <div class="ambient-orb absolute -top-60 left-1/2 -translate-x-1/2 w-[56rem] h-[34rem] rounded-full bg-[#E11D48]/14 blur-[160px]"></div>
+    <div class="ambient-orb absolute top-[45%] -right-40 w-[30rem] h-[30rem] rounded-full bg-[#DC2626]/10 blur-[150px]" style="animation-delay: 5s;"></div>
+    <div class="ambient-orb absolute bottom-0 -left-32 w-[30rem] h-[30rem] rounded-full bg-[#FB7185]/08 blur-[150px]" style="animation-delay: 8s;"></div>
+  </div>
+
+  <!-- Header -->
+  <header id="site-header" class="sticky top-0 z-40 px-4 sm:px-6 pt-3 pb-2"></header>
+
+  <!-- Main Content -->
+  <main id="app-content" class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-10"></main>
+
+  <!-- Footer -->
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 mt-16 pt-8 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-500">
+    <p>© <span id="year-now"></span> <span class="text-stone-300 font-medium">WALIDAEN × MAJELUK FAMILY</span>. All rights reserved.</p>
+    <div class="flex items-center gap-4">
+      <a href="galeri.html" class="hover:text-stone-300 transition-colors">Galeri</a>
+      <a href="anggota.html" class="hover:text-stone-300 transition-colors">Anggota</a>
+      <a href="tabungan.html" class="hover:text-stone-300 transition-colors">Tabungan</a>
+      <a href="admin.html" class="hover:text-rose-300 transition-colors">Admin</a>
+    </div>
+  </footer>
+
+  <!-- Mobile Bottom Nav -->
+  <nav id="mobile-nav" class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#10080B]/92 backdrop-blur-2xl border-t border-white/[0.08] px-2 py-2 flex items-center justify-around shadow-[0_-10px_30px_rgba(0,0,0,0.5)]"></nav>
+
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.getElementById('year-now').textContent = new Date().getFullYear();
+
+    function renderPage() {
+      const totalSavings = appState.data.savings.reduce((s, x) => s + Number(x.amount || 0), 0);
+      const totalExpenses = appState.data.expenses.reduce((s, x) => s + Number(x.amount || 0), 0);
+      const balance = Math.max(0, totalSavings - totalExpenses);
+      const target = Number(appState.data.savingsTarget) || 1;
+      const pct = Math.max(0, Math.min(100, Math.round((balance / target) * 100)));
+      const latestPhotos = appState.data.photos.slice(0, 3);
+
+      document.getElementById('app-content').innerHTML = `
+        <div class="space-y-14 animate-page">
+
+          <!-- HERO SECTION -->
+          <section class="relative rounded-[2rem] overflow-hidden border border-white/[0.09] bg-gradient-to-b from-[#1A0A0F]/85 via-[#10070A]/90 to-[#0B0608]/95 backdrop-blur-2xl px-6 py-16 sm:px-14 sm:py-24 text-center shadow-[0_30px_90px_rgba(0,0,0,0.65)]">
+            <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-rose-400/50 to-transparent"></div>
+            <div class="absolute -top-28 left-1/2 -translate-x-1/2 w-[36rem] h-56 rounded-full bg-rose-600/20 blur-[100px] pointer-events-none"></div>
+
+            <div class="relative z-10 max-w-3xl mx-auto">
+              <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.1] text-[11px] font-semibold tracking-wide text-stone-200 mb-8 shadow-inner">
+                <span class="relative flex h-2 w-2">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+                </span>
+                ${escapeHtml(appState.data.homeConfig.badge)}
+              </div>
+
+              <h1 class="text-4xl sm:text-6xl lg:text-[4.25rem] font-extrabold tracking-tight leading-[1.05] mb-6">
+                <span class="gradient-text">${escapeHtml(appState.data.homeConfig.title)}</span>
+              </h1>
+
+              <p class="max-w-xl mx-auto text-stone-300/85 text-sm sm:text-base md:text-lg leading-relaxed mb-10 font-normal">
+                ${escapeHtml(appState.data.homeConfig.tagline)}
+              </p>
+
+              <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5">
+                <a href="anggota.html" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-[#E11D48] to-[#BE123C] hover:from-[#F43F5E] hover:to-[#E11D48] text-white font-semibold text-sm shadow-[0_10px_30px_rgba(225,29,72,0.3)] transition-all duration-300 hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                  <i data-lucide="users" class="w-4 h-4"></i> Kenali Anggota
+                </a>
+                <a href="galeri.html" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.12] hover:border-white/[0.2] text-stone-100 font-semibold text-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                  <i data-lucide="images" class="w-4 h-4 text-[#FB7185]"></i> Jelajahi Galeri
+                </a>
+              </div>
+            </div>
+          </section>
+
+          <!-- STATS BENTO GRID -->
+          <section class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+            <!-- Anggota -->
+            <a href="anggota.html" class="group relative rounded-3xl glass-card hover:bg-white/[0.045] hover:border-rose-500/35 p-6 sm:p-7 transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between overflow-hidden">
+              <div class="flex items-center justify-between mb-6">
+                <div class="w-11 h-11 rounded-2xl bg-white/[0.05] border border-white/[0.08] group-hover:border-rose-400/30 group-hover:bg-rose-500/15 flex items-center justify-center text-[#FB7185] transition-colors">
+                  <i data-lucide="users" class="w-5 h-5"></i>
+                </div>
+                <span class="inline-flex items-center gap-1 text-[11px] font-medium text-stone-500 group-hover:text-stone-300 transition-colors">
+                  Direktori <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                </span>
+              </div>
+              <div>
+                <p class="text-stone-400 text-[11px] font-semibold uppercase tracking-widest mb-1.5">Total Anggota</p>
+                <div class="flex items-baseline gap-2">
+                  <p class="text-3xl sm:text-4xl font-bold text-white tabular-nums tracking-tight" data-count="${appState.data.members.length}">0</p>
+                  <span class="text-xs font-medium text-stone-400">Orang Aktif</span>
+                </div>
+              </div>
+            </a>
+
+            <!-- Galeri -->
+            <a href="galeri.html" class="group relative rounded-3xl glass-card hover:bg-white/[0.045] hover:border-red-500/35 p-6 sm:p-7 transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between overflow-hidden">
+              <div class="flex items-center justify-between mb-6">
+                <div class="w-11 h-11 rounded-2xl bg-white/[0.05] border border-white/[0.08] group-hover:border-red-400/30 group-hover:bg-red-500/15 flex items-center justify-center text-rose-400 transition-colors">
+                  <i data-lucide="camera" class="w-5 h-5"></i>
+                </div>
+                <span class="inline-flex items-center gap-1 text-[11px] font-medium text-stone-500 group-hover:text-stone-300 transition-colors">
+                  Arsip <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                </span>
+              </div>
+              <div>
+                <p class="text-stone-400 text-[11px] font-semibold uppercase tracking-widest mb-1.5">Momen Tersimpan</p>
+                <div class="flex items-baseline gap-2">
+                  <p class="text-3xl sm:text-4xl font-bold text-white tabular-nums tracking-tight" data-count="${appState.data.photos.length}">0</p>
+                  <span class="text-xs font-medium text-stone-400">Foto Circle</span>
+                </div>
+              </div>
+            </a>
+
+            <!-- Tabungan -->
+            <a href="tabungan.html" class="group relative rounded-3xl bg-gradient-to-br from-[#E11D48]/[0.12] via-[#170A0E]/90 to-[#11070A]/95 hover:from-[#E11D48]/[0.18] border border-rose-500/25 hover:border-rose-400/45 backdrop-blur-xl p-6 sm:p-7 transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between overflow-hidden">
+              <div class="flex items-center justify-between mb-6">
+                <div class="w-11 h-11 rounded-2xl bg-rose-500/20 border border-rose-400/30 flex items-center justify-center text-rose-200">
+                  <i data-lucide="wallet" class="w-5 h-5"></i>
+                </div>
+                <span class="inline-flex items-center gap-1 text-[11px] font-medium text-rose-200/70 group-hover:text-rose-200 transition-colors">
+                  ${appState.session ? 'Detail Kas' : 'Privat'} <i data-lucide="${appState.session ? 'arrow-up-right' : 'lock'}" class="w-3.5 h-3.5"></i>
+                </span>
+              </div>
+              <div>
+                <p class="text-rose-200/70 text-[11px] font-semibold uppercase tracking-widest mb-1.5">Saldo Tabungan</p>
+                <p class="text-2xl sm:text-3xl font-bold text-white tabular-nums tracking-tight">
+                  ${appState.session ? `<span data-count="${balance}" data-currency="true">Rp 0</span>` : 'Rp •••••••'}
+                </p>
+                ${appState.session ? `
+                  <div class="mt-3">
+                    <div class="w-full h-1.5 rounded-full bg-white/[0.08] overflow-hidden">
+                      <div class="h-full rounded-full bg-gradient-to-r from-[#E11D48] to-[#FB7185] transition-all duration-1000" style="width: ${pct}%"></div>
+                    </div>
+                    <p class="text-[10px] text-stone-400 mt-1.5 flex justify-between">
+                      <span>Progress Target</span>
+                      <span class="text-rose-300 font-semibold">${pct}%</span>
+                    </p>
+                  </div>
+                ` : `<p class="text-[11px] text-stone-400 mt-2">Login untuk melihat rincian kas.</p>`}
+              </div>
+            </a>
+          </section>
+
+          <!-- MOMEN TERBARU (FEATURED BENTO) -->
+          <section>
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7">
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-[#FB7185] mb-1.5">Sorotan Galeri</p>
+                <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Momen Terbaru</h2>
+              </div>
+              <a href="galeri.html" class="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-300 hover:text-white px-4 py-2 rounded-full bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] transition-all self-start sm:self-auto">
+                Lihat Semua Foto <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-[#FB7185]"></i>
+              </a>
+            </div>
+
+            ${latestPhotos.length === 0
+              ? `<div class="rounded-3xl glass-card p-12 text-center">
+                  <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-stone-500">
+                    <i data-lucide="image-off" class="w-5 h-5"></i>
+                  </div>
+                  <p class="text-sm text-stone-400">Belum ada foto di galeri. Admin bisa menambahkannya melalui Dashboard.</p>
+                </div>`
+              : `<div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+                  ${latestPhotos.map((photo, idx) => {
+                    const isFeatured = idx === 0 && latestPhotos.length === 3;
+                    const colSpan = isFeatured ? 'md:col-span-7 md:row-span-2 min-h-[280px] md:min-h-[420px]' : (latestPhotos.length === 3 ? 'md:col-span-5 min-h-[200px]' : 'md:col-span-4 aspect-[4/3]');
+                    return `
+                      <a href="galeri.html" class="group relative ${colSpan} rounded-3xl overflow-hidden border border-white/[0.08] hover:border-rose-500/40 bg-[#12090C] block transition-all duration-500 shadow-lg">
+                        <img loading="lazy" decoding="async" src="${escapeHtml(photo.url)}" alt="${escapeHtml(photo.caption)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" onerror="this.src='https://placehold.co/800x600/140B0E/FB7185?text=Foto+Circle'" />
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#090507]/95 via-[#090507]/25 to-transparent p-5 sm:p-6 flex flex-col justify-end">
+                          <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-500/20 text-rose-200 border border-rose-400/25 backdrop-blur-md">
+                              ${escapeHtml(photo.album)}
+                            </span>
+                            <span class="text-[11px] text-stone-300/80">${formatDate(photo.date)}</span>
+                          </div>
+                          <p class="text-white ${isFeatured ? 'text-base sm:text-xl font-bold' : 'text-sm font-semibold'} line-clamp-2 leading-snug">
+                            ${escapeHtml(photo.caption)}
+                          </p>
+                        </div>
+                      </a>
+                    `;
+                  }).join('')}
+                </div>`
+            }
+          </section>
+
+        </div>
+      `;
+      lucide.createIcons();
+      animateCounters();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => initApp('home', renderPage));
+  </script>
+</body>
+</html>
