@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WALIDAEN x MAJELUK FAMILY — Circle Hub</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>" />
 
   <!-- Google Fonts: Plus Jakarta Sans & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -194,7 +195,7 @@
   <!-- APPLICATION SCRIPT -->
   <script>
     // =========================================================================
-    // KONFIGURASI SUPABASE (SUDAH TERHUBUNG)
+    // KONFIGURASI SUPABASE
     // =========================================================================
     const SUPABASE_URL = 'https://inmkugnnabkpoahuxfvo.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlubWt1Z25uYWJrcG9haHV4ZnZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4MzYxMzcsImV4cCI6MjExMzQxMjEzN30.JEodTRdSe-Lfuz5qn2Re8QoXbxwLmQbk04jWKs6JNOY';
@@ -249,14 +250,14 @@
       return n >= 1000 ? (n / 1000).toFixed(1).replace('.0', '') + 'K' : String(n);
     };
 
-   const escapeHtml = (str) => {
-  return String(str || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-};
+    const escapeHtml = (str) => {
+      return String(str || '')
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"')
+        .replace(/'/g, ''');
+    };
 
     const getTotals = () => {
       const totalSavings = state.data.savings.reduce((sum, s) => sum + Number(s.amount || 0), 0);
@@ -303,14 +304,15 @@
 
     async function fetchAllData() {
       try {
-        // 1. Ambil pengaturan beranda (publik bisa baca)
-        const { data: settings } = await sb
-          .from('app_settings')
-          .select('*')
-          .eq('id', 1)
-          .maybeSingle();
+        // 1. Ambil data publik (pengaturan beranda, anggota, dan galeri foto)
+        const [settingsRes, membersRes, photosRes] = await Promise.all([
+          sb.from('app_settings').select('*').eq('id', 1).maybeSingle(),
+          sb.from('members').select('*').order('created_at', { ascending: true }),
+          sb.from('photos').select('*').order('photo_date', { ascending: false })
+        ]);
 
-        if (settings) {
+        if (settingsRes.data) {
+          const settings = settingsRes.data;
           state.data.homeConfig = {
             badge: 'Official Circle Hub • Real-Time Sync',
             title: settings.site_name || 'WALIDAEN x MAJELUK FAMILY',
@@ -318,24 +320,6 @@
           };
           state.data.savingsTarget = Number(settings.savings_target) || 15000000;
         }
-
-        // Jika belum login, data privat (anggota/foto/tabungan) dilindungi RLS
-        if (!state.session) {
-          state.data.members = [];
-          state.data.photos = [];
-          state.data.savings = [];
-          state.data.expenses = [];
-          state.loading = false;
-          render();
-          return;
-        }
-
-        // 2. Ambil semua data secara paralel
-        const [membersRes, photosRes, txRes] = await Promise.all([
-          sb.from('members').select('*').order('created_at', { ascending: true }),
-          sb.from('photos').select('*').order('photo_date', { ascending: false }),
-          sb.from('savings_transactions').select('*').order('tx_date', { ascending: false })
-        ]);
 
         if (membersRes.data) {
           state.data.members = membersRes.data.map(m => ({
@@ -365,8 +349,22 @@
           }));
         }
 
-        if (txRes.data) {
-          state.data.savings = txRes.data
+        // 2. Data tabungan tetap hanya dimuat jika sudah login
+        if (!state.session) {
+          state.data.savings = [];
+          state.data.expenses = [];
+          state.loading = false;
+          render();
+          return;
+        }
+
+        const { data: txData } = await sb
+          .from('savings_transactions')
+          .select('*')
+          .order('tx_date', { ascending: false });
+
+        if (txData) {
+          state.data.savings = txData
             .filter(t => t.type === 'deposit')
             .map(t => ({
               id: t.id,
@@ -376,7 +374,7 @@
               date: t.tx_date,
               note: t.note || ''
             }));
-          state.data.expenses = txRes.data
+          state.data.expenses = txData
             .filter(t => t.type === 'expense')
             .map(t => ({
               id: t.id,
@@ -618,7 +616,7 @@
                 <i data-lucide="arrow-up-right" class="w-4 h-4 text-stone-500 group-hover:text-[#FB7185] transition-colors"></i>
               </div>
               <p class="text-stone-400 text-xs font-semibold uppercase tracking-wider mb-1">Jumlah Anggota</p>
-              <p class="text-3xl font-bold text-stone-100 tabular-nums"><span data-count="${state.data.members.length}">0</span> <span class="text-sm font-medium text-stone-400">${state.session ? 'Orang' : '(Login)'}</span></p>
+              <p class="text-3xl font-bold text-stone-100 tabular-nums"><span data-count="${state.data.members.length}">0</span> <span class="text-sm font-medium text-stone-400">Orang</span></p>
             </div>
 
             <div onclick="switchTab('gallery')" class="cursor-pointer group rounded-3xl glass-card hover:bg-white/[0.05] hover:border-red-500/40 p-6 transition-all duration-300 hover:-translate-y-1">
@@ -629,7 +627,7 @@
                 <i data-lucide="arrow-up-right" class="w-4 h-4 text-stone-500 group-hover:text-red-400 transition-colors"></i>
               </div>
               <p class="text-stone-400 text-xs font-semibold uppercase tracking-wider mb-1">Jumlah Foto</p>
-              <p class="text-3xl font-bold text-stone-100 tabular-nums"><span data-count="${state.data.photos.length}">0</span> <span class="text-sm font-medium text-stone-400">${state.session ? 'Momen' : '(Login)'}</span></p>
+              <p class="text-3xl font-bold text-stone-100 tabular-nums"><span data-count="${state.data.photos.length}">0</span> <span class="text-sm font-medium text-stone-400">Momen</span></p>
             </div>
 
             <div onclick="switchTab('savings')" class="cursor-pointer group rounded-3xl bg-gradient-to-br from-[#E11D48]/[0.14] via-[#DC2626]/[0.08] to-[#FB7185]/[0.09] hover:from-[#E11D48]/[0.2] hover:to-[#DC2626]/[0.14] border border-rose-500/30 backdrop-blur-xl p-6 transition-all duration-300 hover:-translate-y-1">
@@ -657,21 +655,19 @@
                 Lihat semua <i data-lucide="chevron-right" class="w-4 h-4"></i>
               </button>
             </div>
-            ${!state.session
-              ? `<div class="rounded-3xl glass-card p-10 text-center text-sm text-stone-400">Silakan <button onclick="switchTab('admin')" class="text-[#FB7185] font-semibold underline">login</button> untuk melihat galeri momen terbaru circle.</div>`
-              : latestPhotos.length === 0
-                ? `<div class="rounded-3xl glass-card p-10 text-center text-sm text-stone-400">Belum ada foto di galeri. Admin bisa menambahkannya di Dashboard.</div>`
-                : `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                    ${latestPhotos.map((photo, idx) => `
-                      <div onclick="state.albumFilter='Semua'; openLightbox(${idx})" class="group relative aspect-[4/3] rounded-3xl overflow-hidden border border-white/[0.08] cursor-pointer glass-card">
-                        <img src="${escapeHtml(photo.url)}" alt="${escapeHtml(photo.caption)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" onerror="this.src='https://placehold.co/800x600/140B0E/FB7185?text=Foto+Circle'" />
-                        <div class="absolute inset-0 bg-gradient-to-t from-[#090507]/92 via-[#090507]/20 to-transparent p-5 flex flex-col justify-end">
-                          <span class="text-[11px] font-bold text-[#FB7185] uppercase tracking-wider">${escapeHtml(photo.album)}</span>
-                          <p class="text-stone-100 text-sm font-medium line-clamp-2 mt-1">${escapeHtml(photo.caption)}</p>
-                        </div>
+            ${latestPhotos.length === 0
+              ? `<div class="rounded-3xl glass-card p-10 text-center text-sm text-stone-400">Belum ada foto di galeri. Admin bisa menambahkannya di Dashboard.</div>`
+              : `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                  ${latestPhotos.map((photo, idx) => `
+                    <div onclick="state.albumFilter='Semua'; openLightbox(${idx})" class="group relative aspect-[4/3] rounded-3xl overflow-hidden border border-white/[0.08] cursor-pointer glass-card">
+                      <img src="${escapeHtml(photo.url)}" alt="${escapeHtml(photo.caption)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" onerror="this.src='https://placehold.co/800x600/140B0E/FB7185?text=Foto+Circle'" />
+                      <div class="absolute inset-0 bg-gradient-to-t from-[#090507]/92 via-[#090507]/20 to-transparent p-5 flex flex-col justify-end">
+                        <span class="text-[11px] font-bold text-[#FB7185] uppercase tracking-wider">${escapeHtml(photo.album)}</span>
+                        <p class="text-stone-100 text-sm font-medium line-clamp-2 mt-1">${escapeHtml(photo.caption)}</p>
                       </div>
-                    `).join('')}
-                  </div>`
+                    </div>
+                  `).join('')}
+                </div>`
             }
           </section>
         </div>
@@ -679,10 +675,9 @@
     }
 
     // =========================================================================
-    // 2. GALERI
+    // 2. GALERI (PUBLIK)
     // =========================================================================
     function renderGallery() {
-      if (!state.session) return renderGuestGate('Galeri');
       const albums = ['Semua', ...new Set(state.data.photos.map(p => p.album))];
       const filtered = getFilteredPhotos();
       return `
@@ -763,10 +758,9 @@
     }
 
     // =========================================================================
-    // 3. ANGGOTA
+    // 3. ANGGOTA (PUBLIK)
     // =========================================================================
     function renderMembers() {
-      if (!state.session) return renderGuestGate('Anggota');
       const q = state.memberSearch.trim().toLowerCase();
       const filtered = state.data.members.filter(m =>
         m.name.toLowerCase().includes(q) ||
@@ -814,7 +808,7 @@
               </div>
               <div class="text-right shrink-0">
                 <p class="text-stone-500">Setoran</p>
-                <p class="text-rose-300 font-bold tabular-nums mt-0.5">${formatRupiah(stats.total)}</p>
+                <p class="text-rose-300 font-bold tabular-nums mt-0.5">${state.session ? formatRupiah(stats.total) : 'Privat'}</p>
               </div>
             </div>
           </div>
@@ -858,11 +852,11 @@
           </div>
           <div class="rounded-2xl bg-white/[0.04] p-3 text-center border border-white/[0.07]">
             <p class="text-[11px] text-stone-400">Total Setor</p>
-            <p class="text-xs font-bold text-rose-300 tabular-nums mt-0.5">${formatRupiah(stats.total)}</p>
+            <p class="text-xs font-bold text-rose-300 tabular-nums mt-0.5">${state.session ? formatRupiah(stats.total) : 'Privat'}</p>
           </div>
           <div class="rounded-2xl bg-white/[0.04] p-3 text-center border border-white/[0.07]">
             <p class="text-[11px] text-stone-400">Menabung</p>
-            <p class="text-sm font-bold text-[#FB7185] tabular-nums mt-0.5">${stats.count}x</p>
+            <p class="text-sm font-bold text-[#FB7185] tabular-nums mt-0.5">${state.session ? stats.count + 'x' : '-'}</p>
           </div>
         </div>
         <div class="flex gap-3">
@@ -887,7 +881,7 @@
     }
 
     // =========================================================================
-    // 4. TABUNGAN BERSAMA
+    // 4. TABUNGAN BERSAMA (PRIVAT - PERLU LOGIN)
     // =========================================================================
     function renderSavings() {
       if (!state.session) return renderGuestGate('Tabungan Bersama');
@@ -1084,7 +1078,7 @@
               </div>
               <h2 class="text-xl font-bold text-stone-100 mb-1">Login sebagai Anggota</h2>
               <p class="text-xs text-stone-400 mb-6">${escapeHtml(state.session.user.email)}</p>
-              <p class="text-sm text-stone-300 mb-6">Kamu sudah memiliki akses penuh untuk melihat Galeri, Anggota, dan Tabungan Bersama. Hanya akun dengan role <strong>Admin</strong> yang dapat mengubah data.</p>
+              <p class="text-sm text-stone-300 mb-6">Kamu sudah memiliki akses penuh untuk melihat Tabungan Bersama. Hanya akun dengan role <strong>Admin</strong> yang dapat mengubah data.</p>
               <button onclick="handleLogout()" class="w-full py-2.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/35 border border-rose-500/30 text-rose-200 font-semibold text-sm">
                 Logout
               </button>
