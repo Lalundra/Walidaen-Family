@@ -34,6 +34,8 @@
 
   <!-- Lucide Icons CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Supabase JS v2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
     :root {
@@ -131,19 +133,18 @@
           <p class="font-bold text-sm tracking-tight text-stone-100 leading-none">
             WALIDAEN <span class="text-[#FB7185] font-semibold">×</span> MAJELUK
           </p>
-          <p class="text-[11px] text-stone-400 mt-1">Family Circle Hub</p>
+          <p class="text-[11px] text-stone-400 mt-1 flex items-center gap-1.5">
+            <span id="rt-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
+            Family Circle Hub
+          </p>
         </div>
       </button>
 
       <!-- Desktop Navigation -->
       <nav id="desktop-nav" class="hidden md:flex items-center gap-1 p-1 rounded-xl bg-white/[0.03] border border-white/[0.06]"></nav>
 
-      <!-- Role Quick Switcher -->
-      <div class="flex items-center bg-white/[0.04] border border-white/[0.08] rounded-full p-1 text-[11px] font-semibold">
-        <button onclick="setRole('guest')" id="role-btn-guest" class="px-2.5 sm:px-3 py-1 rounded-full transition-all">Tamu</button>
-        <button onclick="setRole('member')" id="role-btn-member" class="px-2.5 sm:px-3 py-1 rounded-full transition-all">Anggota</button>
-        <button onclick="setRole('admin')" id="role-btn-admin" class="px-2.5 sm:px-3 py-1 rounded-full transition-all">Admin</button>
-      </div>
+      <!-- Auth Status / Action -->
+      <div id="auth-header-box" class="flex items-center gap-2 shrink-0"></div>
     </div>
   </header>
 
@@ -193,235 +194,42 @@
   <!-- APPLICATION SCRIPT -->
   <script>
     // =========================================================================
-    // KONSTANTA & DATA CONTOH (Tersimpan di localStorage)
+    // KONFIGURASI SUPABASE (SUDAH TERHUBUNG)
     // =========================================================================
-    const STORAGE_KEY = 'wm_family_crimson_v1';
+    const SUPABASE_URL = 'https://inmkugnnabkpoahuxfvo.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlubWt1Z25uYWJrcG9haHV4ZnZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4MzYxMzcsImV4cCI6MjExMzQxMjEzN30.JEodTRdSe-Lfuz5qn2Re8QoXbxwLmQbk04jWKs6JNOY';
 
-    const INITIAL_DATA = {
-      homeConfig: {
-        badge: 'Official Circle Hub • Est. 2023',
-        title: 'WALIDAEN x MAJELUK FAMILY',
-        tagline: 'Solid tanpa batas, seru tanpa drama. Satu circle, sejuta cerita — dari tongkrongan santai sampai jalan bareng masa depan.'
-      },
-      savingsTarget: 25000000,
-      members: [
-        {
-          id: 'm1',
-          name: 'Raka Pratama',
-          nickname: 'Raka',
-          origin: 'Mataram',
-          role: 'Founder & Bendahara',
-          joinDate: '2023-01-12',
-          bio: 'Penggerak utama wacana liburan. Motto hidup: yang penting kumpul dulu, urusan budget bisa diatur sambil jalan.',
-          avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
-          instagram: 'https://instagram.com/rakapratama_',
-          igHandle: '@rakapratama_',
-          tiktok: 'https://tiktok.com/@rakavibes',
-          ttHandle: '@rakavibes',
-          followers: 12400
-        },
-        {
-          id: 'm2',
-          name: 'Nadia Kusuma',
-          nickname: 'Nad',
-          origin: 'Cakranegara',
-          role: 'Admin & Dokumentasi',
-          joinDate: '2023-01-15',
-          bio: 'Kameramen andalan circle. Gak ada foto yang gak estetik kalau sudah di tangan Nad.',
-          avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=400&q=80',
-          instagram: 'https://instagram.com/nadiaksm',
-          igHandle: '@nadiaksm',
-          tiktok: 'https://tiktok.com/@nadia.lens',
-          ttHandle: '@nadia.lens',
-          followers: 18900
-        },
-        {
-          id: 'm3',
-          name: 'Dimas Arya',
-          nickname: 'Dim',
-          origin: 'Pemenang',
-          role: 'Ketua Wacana',
-          joinDate: '2023-02-01',
-          bio: 'Spesialis pencair suasana dan pencari tempat kopi paling hidden gem di setiap sudut kota.',
-          avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80',
-          instagram: 'https://instagram.com/dimasarya.id',
-          igHandle: '@dimasarya.id',
-          tiktok: 'https://tiktok.com/@dimasngopi',
-          ttHandle: '@dimasngopi',
-          followers: 6200
-        },
-        {
-          id: 'm4',
-          name: 'Salsa Maharani',
-          nickname: 'Caca',
-          origin: 'Ampenan',
-          role: 'Humas & Konsumsi',
-          joinDate: '2023-02-14',
-          bio: 'Penjamin perut circle selalu kenyang. Kalau soal kulineran malam, Caca selalu paling depan.',
-          avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
-          instagram: 'https://instagram.com/salsacaca_',
-          igHandle: '@salsacaca_',
-          tiktok: 'https://tiktok.com/@cacakuliner',
-          ttHandle: '@cacakuliner',
-          followers: 24100
-        },
-        {
-          id: 'm5',
-          name: 'Bima Saputra',
-          nickname: 'Bim',
-          origin: 'Mataram',
-          role: 'Driver & Logistik',
-          joinDate: '2023-03-05',
-          bio: 'Setir aman, playlist selalu asik. Siap antar jemput kapan pun selama kopi dan bensin aman.',
-          avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=400&q=80',
-          instagram: 'https://instagram.com/bimasptra',
-          igHandle: '@bimasptra',
-          tiktok: 'https://tiktok.com/@bimroadtrip',
-          ttHandle: '@bimroadtrip',
-          followers: 4850
-        },
-        {
-          id: 'm6',
-          name: 'Alya Putri',
-          nickname: 'Alya',
-          origin: 'Denpasar',
-          role: 'Content Director',
-          joinDate: '2023-04-20',
-          bio: 'Yang bikin setiap trip kita selalu punya konten Reels & TikTok yang rapi dan cinematic.',
-          avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=400&q=80',
-          instagram: 'https://instagram.com/alyaputri.co',
-          igHandle: '@alyaputri.co',
-          tiktok: 'https://tiktok.com/@alyaedits',
-          ttHandle: '@alyaedits',
-          followers: 31500
-        },
-        {
-          id: 'm7',
-          name: 'Farhan Hakim',
-          nickname: 'Aan',
-          origin: 'Praya',
-          role: 'Koordinator Game',
-          joinDate: '2023-06-11',
-          bio: 'Kapten mabar setiap malam minggu. Pantang tidur sebelum winstreak.',
-          avatar: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=400&q=80',
-          instagram: 'https://instagram.com/farhanhkm',
-          igHandle: '@farhanhkm',
-          tiktok: 'https://tiktok.com/@aanmlbb',
-          ttHandle: '@aanmlbb',
-          followers: 9300
-        }
-      ],
-      photos: [
-        {
-          id: 'p1',
-          url: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=80',
-          album: 'Healing Lombok',
-          caption: 'Sunset terbaik bareng orang-orang terbaik di pesisir Lombok.',
-          date: '2026-10-14'
-        },
-        {
-          id: 'p2',
-          url: 'https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=900&q=80',
-          album: 'Ngopi Santai',
-          caption: 'Ngopi sore yang niatnya cuma sejam, ujungnya sampai tengah malam.',
-          date: '2026-11-02'
-        },
-        {
-          id: 'p3',
-          url: 'https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&w=900&q=80',
-          album: 'Bukber 2026',
-          caption: 'Bukber tahunan full team, ketawa sampai lupa waktu.',
-          date: '2026-03-28'
-        },
-        {
-          id: 'p4',
-          url: 'https://images.unsplash.com/photo-1506869640319-fe1a24fd76dc?auto=format&fit=crop&w=900&q=80',
-          album: 'Healing Lombok',
-          caption: 'Road trip menuju bukit sore, vibes-nya gak ada lawan!',
-          date: '2026-10-15'
-        },
-        {
-          id: 'p5',
-          url: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=80',
-          album: 'Ngopi Santai',
-          caption: 'Diskusi agenda akhir tahun sambil makan bareng.',
-          date: '2026-11-20'
-        },
-        {
-          id: 'p6',
-          url: 'https://images.unsplash.com/photo-1539635278303-d4002c07eae3?auto=format&fit=crop&w=900&q=80',
-          album: 'Healing Lombok',
-          caption: 'Berhenti sebentar demi foto bareng sebelum lanjut perjalanan.',
-          date: '2026-08-19'
-        },
-        {
-          id: 'p7',
-          url: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=900&q=80',
-          album: 'Turnamen ML',
-          caption: 'Atmosfer mabar serius tapi tetap penuh candaan.',
-          date: '2026-09-10'
-        },
-        {
-          id: 'p8',
-          url: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=900&q=80',
-          album: 'Bukber 2026',
-          caption: 'Momen foto penutup sebelum masing-masing pulang.',
-          date: '2026-03-28'
-        }
-      ],
-      savings: [
-        { id: 's1', memberId: 'm1', amount: 1500000, date: '2026-10-05', note: 'Setoran rutin Oktober' },
-        { id: 's2', memberId: 'm2', amount: 1000000, date: '2026-10-07', note: 'Setoran rutin Oktober' },
-        { id: 's3', memberId: 'm4', amount: 1200000, date: '2026-10-10', note: 'Tabungan trip akhir tahun' },
-        { id: 's4', memberId: 'm6', amount: 1500000, date: '2026-10-12', note: 'Setoran Oktober + bonus' },
-        { id: 's5', memberId: 'm3', amount: 800000, date: '2026-11-02', note: 'Setoran November' },
-        { id: 's6', memberId: 'm5', amount: 900000, date: '2026-11-05', note: 'Setoran November' },
-        { id: 's7', memberId: 'm7', amount: 1000000, date: '2026-11-08', note: 'Setoran November' },
-        { id: 's8', memberId: 'm1', amount: 1500000, date: '2026-11-10', note: 'Setoran November' },
-        { id: 's9', memberId: 'm4', amount: 1000000, date: '2026-12-01', note: 'Setoran Desember' },
-        { id: 's10', memberId: 'm6', amount: 1500000, date: '2026-12-03', note: 'Setoran Desember' },
-        { id: 's11', memberId: 'm2', amount: 1200000, date: '2026-12-05', note: 'Setoran Desember' }
-      ],
-      expenses: [
-        { id: 'e1', title: 'DP Villa Liburan Akhir Tahun', amount: 2500000, date: '2026-11-18', note: 'Booking 2 malam' },
-        { id: 'e2', title: 'Konsumsi & BBQ Malam', amount: 850000, date: '2026-12-04', note: 'Belanja kebutuhan kumpul' }
-      ]
-    };
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     // =========================================================================
     // STATE APLIKASI
     // =========================================================================
     let state = {
-      data: loadData(),
+      data: {
+        homeConfig: {
+          badge: 'Official Circle Hub • Est. 2023',
+          title: 'WALIDAEN x MAJELUK FAMILY',
+          tagline: 'Solid tanpa batas, seru tanpa drama. Satu circle, sejuta cerita — dari tongkrongan santai sampai jalan bareng masa depan.'
+        },
+        savingsTarget: 15000000,
+        members: [],
+        photos: [],
+        savings: [],
+        expenses: []
+      },
+      session: null,
+      userRole: 'guest', // 'guest' | 'member' | 'admin'
       activeTab: 'home',
-      userRole: 'member', // 'guest' | 'member' | 'admin'
       albumFilter: 'Semua',
       memberSearch: '',
       monthFilter: 'Semua',
       adminTab: 'members',
       editingMemberId: null,
       lightboxIndex: null,
-      uploadedPhotoBase64: '',
-      showPassword: false
+      uploadedFile: null,
+      showPassword: false,
+      loading: true
     };
-
-    function loadData() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) return JSON.parse(saved);
-      } catch (e) {
-        console.error('Gagal load localStorage:', e);
-      }
-      return JSON.parse(JSON.stringify(INITIAL_DATA));
-    }
-
-    function saveData() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
-      } catch (e) {
-        showToast('Penyimpanan browser penuh! Coba gunakan URL foto.', 'error');
-      }
-    }
 
     // =========================================================================
     // HELPER FORMATTERS
@@ -442,7 +250,7 @@
     };
 
     const escapeHtml = (str) => String(str || '').replace(/[&<>"']/g, (m) => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      '&': '&', '<': '<', '>': '>', '"': '"', "'": '''
     }[m]));
 
     const getTotals = () => {
@@ -466,6 +274,140 @@
       if (state.albumFilter === 'Semua') return state.data.photos;
       return state.data.photos.filter(p => p.album === state.albumFilter);
     };
+
+    // =========================================================================
+    // SUPABASE DATA FETCHING & REALTIME
+    // =========================================================================
+    async function loadUserRole() {
+      if (!state.session) {
+        state.userRole = 'guest';
+        return;
+      }
+      const { data, error } = await sb
+        .from('profiles')
+        .select('role')
+        .eq('id', state.session.user.id)
+        .maybeSingle();
+
+      if (!error && data && data.role === 'admin') {
+        state.userRole = 'admin';
+      } else {
+        state.userRole = 'member';
+      }
+    }
+
+    async function fetchAllData() {
+      try {
+        // 1. Ambil pengaturan beranda (publik bisa baca)
+        const { data: settings } = await sb
+          .from('app_settings')
+          .select('*')
+          .eq('id', 1)
+          .maybeSingle();
+
+        if (settings) {
+          state.data.homeConfig = {
+            badge: 'Official Circle Hub • Real-Time Sync',
+            title: settings.site_name || 'WALIDAEN x MAJELUK FAMILY',
+            tagline: settings.tagline || ''
+          };
+          state.data.savingsTarget = Number(settings.savings_target) || 15000000;
+        }
+
+        // Jika belum login, data privat (anggota/foto/tabungan) dilindungi RLS
+        if (!state.session) {
+          state.data.members = [];
+          state.data.photos = [];
+          state.data.savings = [];
+          state.data.expenses = [];
+          state.loading = false;
+          render();
+          return;
+        }
+
+        // 2. Ambil semua data secara paralel
+        const [membersRes, photosRes, txRes] = await Promise.all([
+          sb.from('members').select('*').order('created_at', { ascending: true }),
+          sb.from('photos').select('*').order('photo_date', { ascending: false }),
+          sb.from('savings_transactions').select('*').order('tx_date', { ascending: false })
+        ]);
+
+        if (membersRes.data) {
+          state.data.members = membersRes.data.map(m => ({
+            id: m.id,
+            name: m.name,
+            nickname: m.nickname,
+            origin: m.origin || '-',
+            role: m.role_in_circle || 'Anggota',
+            joinDate: m.joined_date,
+            bio: m.bio || '',
+            avatar: m.photo_url || 'https://placehold.co/200x200/140B0E/FB7185?text=User',
+            igHandle: m.instagram || '',
+            instagram: m.instagram ? (m.instagram.startsWith('http') ? m.instagram : `https://instagram.com/${m.instagram.replace('@', '')}`) : '#',
+            ttHandle: m.tiktok || '',
+            tiktok: m.tiktok ? (m.tiktok.startsWith('http') ? m.tiktok : `https://tiktok.com/@${m.tiktok.replace('@', '')}`) : '#',
+            followers: Number(m.followers_count) || 0
+          }));
+        }
+
+        if (photosRes.data) {
+          state.data.photos = photosRes.data.map(p => ({
+            id: p.id,
+            url: p.image_url,
+            album: p.album_name || 'Umum',
+            caption: p.caption || '',
+            date: p.photo_date
+          }));
+        }
+
+        if (txRes.data) {
+          state.data.savings = txRes.data
+            .filter(t => t.type === 'deposit')
+            .map(t => ({
+              id: t.id,
+              memberId: t.member_id,
+              memberName: t.member_name,
+              amount: Number(t.amount) || 0,
+              date: t.tx_date,
+              note: t.note || ''
+            }));
+          state.data.expenses = txRes.data
+            .filter(t => t.type === 'expense')
+            .map(t => ({
+              id: t.id,
+              title: t.member_name || 'Pengeluaran',
+              amount: Number(t.amount) || 0,
+              date: t.tx_date,
+              note: t.note || ''
+            }));
+        }
+      } catch (err) {
+        console.error('Fetch error:', err);
+        showToast('Gagal memuat data dari Supabase.', 'error');
+      } finally {
+        state.loading = false;
+        render();
+      }
+    }
+
+    let realtimeChannel = null;
+    function setupRealtime() {
+      if (realtimeChannel) sb.removeChannel(realtimeChannel);
+      realtimeChannel = sb
+        .channel('wm-family-realtime')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'app_settings' }, () => fetchAllData())
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'members' }, () => fetchAllData())
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'photos' }, () => fetchAllData())
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'savings_transactions' }, () => fetchAllData())
+        .subscribe((status) => {
+          const dot = document.getElementById('rt-dot');
+          if (dot) {
+            dot.className = status === 'SUBSCRIBED'
+              ? 'w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block'
+              : 'w-1.5 h-1.5 rounded-full bg-amber-400 inline-block';
+          }
+        });
+    }
 
     // =========================================================================
     // TOAST & CONFIRM MODAL
@@ -518,7 +460,7 @@
       document.querySelectorAll('[data-count]').forEach(el => {
         const target = Number(el.getAttribute('data-count')) || 0;
         const isCurrency = el.getAttribute('data-currency') === 'true';
-        const duration = 1000;
+        const duration = 900;
         let start = null;
         function step(ts) {
           if (!start) start = ts;
@@ -533,26 +475,15 @@
     }
 
     // =========================================================================
-    // NAVIGATION & ROLE SWITCHER
+    // NAVIGATION
     // =========================================================================
     const NAV_ITEMS = [
       { id: 'home', label: 'Beranda', icon: 'home' },
       { id: 'gallery', label: 'Galeri', icon: 'image' },
       { id: 'members', label: 'Anggota', icon: 'users' },
       { id: 'savings', label: 'Tabungan', icon: 'wallet' },
-      { id: 'admin', label: 'Admin', icon: 'shield-check' }
+      { id: 'admin', label: 'Login', icon: 'shield-check' }
     ];
-
-    function setRole(role) {
-      state.userRole = role;
-      const labels = {
-        guest: 'Mode Tamu aktif (halaman privat terkunci)',
-        member: 'Mode Anggota aktif',
-        admin: 'Mode Admin aktif'
-      };
-      showToast(labels[role]);
-      render();
-    }
 
     function switchTab(tabId) {
       state.activeTab = tabId;
@@ -561,11 +492,14 @@
     }
 
     function renderNavigation() {
-      // Desktop Nav
       const dNav = document.getElementById('desktop-nav');
       dNav.innerHTML = NAV_ITEMS.map(item => {
         const active = state.activeTab === item.id;
-        const label = item.id === 'admin' && state.userRole === 'admin' ? 'Dashboard' : item.label;
+        let label = item.label;
+        if (item.id === 'admin') {
+          if (state.userRole === 'admin') label = 'Dashboard';
+          else if (state.userRole === 'member') label = 'Akun';
+        }
         return `
           <button onclick="switchTab('${item.id}')" class="px-3.5 py-2 rounded-lg text-[13px] font-semibold transition-all flex items-center gap-2 ${
             active
@@ -577,11 +511,14 @@
           </button>`;
       }).join('');
 
-      // Mobile Bottom Nav
       const mNav = document.getElementById('mobile-nav');
       mNav.innerHTML = NAV_ITEMS.map(item => {
         const active = state.activeTab === item.id;
-        const label = item.id === 'admin' && state.userRole === 'admin' ? 'Dash' : item.label;
+        let label = item.label;
+        if (item.id === 'admin') {
+          if (state.userRole === 'admin') label = 'Dash';
+          else if (state.userRole === 'member') label = 'Akun';
+        }
         return `
           <button onclick="switchTab('${item.id}')" class="flex flex-col items-center gap-1 px-3 py-1 rounded-2xl transition-all ${
             active ? 'text-[#FB7185]' : 'text-stone-500'
@@ -593,24 +530,29 @@
           </button>`;
       }).join('');
 
-      // Role buttons active styling
-      ['guest', 'member', 'admin'].forEach(r => {
-        const btn = document.getElementById(`role-btn-${r}`);
-        if (state.userRole === r) {
-          const colors = {
-            guest: 'bg-stone-700 text-white',
-            member: 'bg-[#E11D48] text-white shadow-sm shadow-rose-600/35',
-            admin: 'bg-gradient-to-r from-[#E11D48] to-[#DC2626] text-white shadow-sm shadow-red-600/35'
-          };
-          btn.className = `px-2.5 sm:px-3 py-1 rounded-full transition-all ${colors[r]}`;
-        } else {
-          btn.className = 'px-2.5 sm:px-3 py-1 rounded-full transition-all text-stone-400 hover:text-stone-200';
-        }
-      });
+      const authBox = document.getElementById('auth-header-box');
+      if (state.session) {
+        authBox.innerHTML = `
+          <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider ${
+            state.userRole === 'admin'
+              ? 'bg-rose-600/25 text-rose-200 border border-rose-500/35'
+              : 'bg-white/[0.06] text-stone-300 border border-white/[0.1]'
+          }">${state.userRole === 'admin' ? 'Admin' : 'Anggota'}</span>
+          <button onclick="handleLogout()" class="px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-rose-600/25 border border-white/[0.1] text-xs font-semibold text-stone-200 flex items-center gap-1.5 transition-colors">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Keluar
+          </button>
+        `;
+      } else {
+        authBox.innerHTML = `
+          <button onclick="switchTab('admin')" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#E11D48] to-[#DC2626] hover:brightness-110 text-white text-xs font-semibold flex items-center gap-1.5 shadow-md shadow-rose-600/25 transition-all">
+            <i data-lucide="log-in" class="w-3.5 h-3.5"></i> Login
+          </button>
+        `;
+      }
     }
 
     // =========================================================================
-    // RENDER GUEST GATE (Proteksi Halaman)
+    // RENDER GUEST GATE
     // =========================================================================
     function renderGuestGate(pageName) {
       return `
@@ -621,16 +563,11 @@
             </div>
             <h2 class="text-2xl font-bold text-stone-100 mb-2">Akses Khusus Circle</h2>
             <p class="text-stone-400 text-sm mb-6 leading-relaxed">
-              Halaman <strong class="text-white">${escapeHtml(pageName)}</strong> hanya dapat dibuka dengan akun Anggota atau Admin yang dibuat oleh admin circle.
+              Halaman <strong class="text-white">${escapeHtml(pageName)}</strong> dilindungi Supabase RLS dan hanya dapat dibuka oleh akun Anggota atau Admin yang sudah login.
             </p>
-            <div class="flex flex-col gap-3">
-              <button onclick="setRole('member')" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#E11D48] to-[#DC2626] hover:brightness-110 text-white font-semibold text-sm shadow-lg shadow-rose-600/25 transition-all flex items-center justify-center gap-2">
-                <i data-lucide="user-check" class="w-4 h-4"></i> Masuk Cepat sebagai Anggota
-              </button>
-              <button onclick="switchTab('admin')" class="w-full py-3 px-4 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-stone-200 font-semibold text-sm transition-all">
-                Login sebagai Admin
-              </button>
-            </div>
+            <button onclick="switchTab('admin')" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#E11D48] to-[#DC2626] hover:brightness-110 text-white font-semibold text-sm shadow-lg shadow-rose-600/25 transition-all flex items-center justify-center gap-2">
+              <i data-lucide="log-in" class="w-4 h-4"></i> Login dengan Akun Supabase
+            </button>
           </div>
         </div>
       `;
@@ -676,7 +613,7 @@
                 <i data-lucide="arrow-up-right" class="w-4 h-4 text-stone-500 group-hover:text-[#FB7185] transition-colors"></i>
               </div>
               <p class="text-stone-400 text-xs font-semibold uppercase tracking-wider mb-1">Jumlah Anggota</p>
-              <p class="text-3xl font-bold text-stone-100 tabular-nums"><span data-count="${state.data.members.length}">0</span> <span class="text-sm font-medium text-stone-400">Orang</span></p>
+              <p class="text-3xl font-bold text-stone-100 tabular-nums"><span data-count="${state.data.members.length}">0</span> <span class="text-sm font-medium text-stone-400">${state.session ? 'Orang' : '(Login)'}</span></p>
             </div>
 
             <div onclick="switchTab('gallery')" class="cursor-pointer group rounded-3xl glass-card hover:bg-white/[0.05] hover:border-red-500/40 p-6 transition-all duration-300 hover:-translate-y-1">
@@ -687,7 +624,7 @@
                 <i data-lucide="arrow-up-right" class="w-4 h-4 text-stone-500 group-hover:text-red-400 transition-colors"></i>
               </div>
               <p class="text-stone-400 text-xs font-semibold uppercase tracking-wider mb-1">Jumlah Foto</p>
-              <p class="text-3xl font-bold text-stone-100 tabular-nums"><span data-count="${state.data.photos.length}">0</span> <span class="text-sm font-medium text-stone-400">Momen</span></p>
+              <p class="text-3xl font-bold text-stone-100 tabular-nums"><span data-count="${state.data.photos.length}">0</span> <span class="text-sm font-medium text-stone-400">${state.session ? 'Momen' : '(Login)'}</span></p>
             </div>
 
             <div onclick="switchTab('savings')" class="cursor-pointer group rounded-3xl bg-gradient-to-br from-[#E11D48]/[0.14] via-[#DC2626]/[0.08] to-[#FB7185]/[0.09] hover:from-[#E11D48]/[0.2] hover:to-[#DC2626]/[0.14] border border-rose-500/30 backdrop-blur-xl p-6 transition-all duration-300 hover:-translate-y-1">
@@ -698,7 +635,9 @@
                 <i data-lucide="arrow-up-right" class="w-4 h-4 text-stone-300 group-hover:text-[#FB7185] transition-colors"></i>
               </div>
               <p class="text-stone-300 text-xs font-semibold uppercase tracking-wider mb-1">Total Tabungan</p>
-              <p class="text-2xl sm:text-3xl font-bold text-white tabular-nums"><span data-count="${Math.max(0, balance)}" data-currency="true">Rp 0</span></p>
+              <p class="text-2xl sm:text-3xl font-bold text-white tabular-nums">
+                ${state.session ? `<span data-count="${Math.max(0, balance)}" data-currency="true">Rp 0</span>` : 'Rp •••••'}
+              </p>
             </div>
           </section>
 
@@ -713,27 +652,32 @@
                 Lihat semua <i data-lucide="chevron-right" class="w-4 h-4"></i>
               </button>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              ${latestPhotos.map((photo, idx) => `
-                <div onclick="${state.userRole === 'guest' ? `switchTab('gallery')` : `state.albumFilter='Semua'; openLightbox(${idx})`}" class="group relative aspect-[4/3] rounded-3xl overflow-hidden border border-white/[0.08] cursor-pointer glass-card">
-                  <img src="${escapeHtml(photo.url)}" alt="${escapeHtml(photo.caption)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" onerror="this.src='https://placehold.co/800x600/140B0E/FB7185?text=Foto+Circle'" />
-                  <div class="absolute inset-0 bg-gradient-to-t from-[#090507]/92 via-[#090507]/20 to-transparent p-5 flex flex-col justify-end">
-                    <span class="text-[11px] font-bold text-[#FB7185] uppercase tracking-wider">${escapeHtml(photo.album)}</span>
-                    <p class="text-stone-100 text-sm font-medium line-clamp-2 mt-1">${escapeHtml(photo.caption)}</p>
-                  </div>
-                </div>
-              `).join('')}
-            </div>
+            ${!state.session
+              ? `<div class="rounded-3xl glass-card p-10 text-center text-sm text-stone-400">Silakan <button onclick="switchTab('admin')" class="text-[#FB7185] font-semibold underline">login</button> untuk melihat galeri momen terbaru circle.</div>`
+              : latestPhotos.length === 0
+                ? `<div class="rounded-3xl glass-card p-10 text-center text-sm text-stone-400">Belum ada foto di galeri. Admin bisa menambahkannya di Dashboard.</div>`
+                : `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                    ${latestPhotos.map((photo, idx) => `
+                      <div onclick="state.albumFilter='Semua'; openLightbox(${idx})" class="group relative aspect-[4/3] rounded-3xl overflow-hidden border border-white/[0.08] cursor-pointer glass-card">
+                        <img src="${escapeHtml(photo.url)}" alt="${escapeHtml(photo.caption)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" onerror="this.src='https://placehold.co/800x600/140B0E/FB7185?text=Foto+Circle'" />
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#090507]/92 via-[#090507]/20 to-transparent p-5 flex flex-col justify-end">
+                          <span class="text-[11px] font-bold text-[#FB7185] uppercase tracking-wider">${escapeHtml(photo.album)}</span>
+                          <p class="text-stone-100 text-sm font-medium line-clamp-2 mt-1">${escapeHtml(photo.caption)}</p>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>`
+            }
           </section>
         </div>
       `;
     }
 
     // =========================================================================
-    // 2. GALERI (Masonry + Filter + Lightbox)
+    // 2. GALERI
     // =========================================================================
     function renderGallery() {
-      if (state.userRole === 'guest') return renderGuestGate('Galeri');
+      if (!state.session) return renderGuestGate('Galeri');
       const albums = ['Semua', ...new Set(state.data.photos.map(p => p.album))];
       const filtered = getFilteredPhotos();
       return `
@@ -817,7 +761,7 @@
     // 3. ANGGOTA
     // =========================================================================
     function renderMembers() {
-      if (state.userRole === 'guest') return renderGuestGate('Anggota');
+      if (!state.session) return renderGuestGate('Anggota');
       const q = state.memberSearch.trim().toLowerCase();
       const filtered = state.data.members.filter(m =>
         m.name.toLowerCase().includes(q) ||
@@ -845,7 +789,7 @@
     }
 
     function buildMemberCards(list) {
-      if (!list.length) return `<div class="col-span-full text-center py-16 rounded-3xl glass-card text-stone-400 text-sm">Anggota tidak ditemukan.</div>`;
+      if (!list.length) return `<div class="col-span-full text-center py-16 rounded-3xl glass-card text-stone-400 text-sm">Belum ada anggota atau tidak ditemukan.</div>`;
       return list.map(m => {
         const stats = getMemberStats(m.id);
         return `
@@ -941,13 +885,13 @@
     // 4. TABUNGAN BERSAMA
     // =========================================================================
     function renderSavings() {
-      if (state.userRole === 'guest') return renderGuestGate('Tabungan Bersama');
+      if (!state.session) return renderGuestGate('Tabungan Bersama');
       const { totalSavings, totalExpenses, balance, target, percent } = getTotals();
 
-      const months = ['Semua', ...Array.from(new Set(state.data.savings.map(s => s.date.slice(0, 7)))).sort().reverse()];
+      const months = ['Semua', ...Array.from(new Set(state.data.savings.map(s => (s.date || '').slice(0, 7)).filter(Boolean))).sort().reverse()];
       const filteredSavings = (state.monthFilter === 'Semua'
         ? state.data.savings
-        : state.data.savings.filter(s => s.date.startsWith(state.monthFilter))
+        : state.data.savings.filter(s => (s.date || '').startsWith(state.monthFilter))
       ).slice().sort((a, b) => new Date(b.date) - new Date(a.date));
 
       const map = {};
@@ -965,7 +909,7 @@
           <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
               <h2 class="text-3xl font-bold text-stone-100 tracking-tight">Tabungan Bersama</h2>
-              <p class="text-stone-400 text-sm mt-1">Transparan, rapi, dan terpantau untuk agenda bareng.</p>
+              <p class="text-stone-400 text-sm mt-1">Transparan, rapi, dan tersinkron real-time lewat Supabase.</p>
             </div>
             <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-500/10 border border-amber-400/20 text-amber-200 text-xs font-semibold">
               <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
@@ -973,7 +917,6 @@
             </div>
           </div>
 
-          <!-- Balance & Progress -->
           <div class="rounded-3xl bg-gradient-to-br from-[#2B0A13]/60 via-[#11080B]/88 to-[#1F0709]/65 border border-rose-500/[0.16] backdrop-blur-2xl p-6 sm:p-8 shadow-xl">
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-7">
               <div>
@@ -1011,7 +954,6 @@
             </div>
           </div>
 
-          <!-- Month Filter -->
           <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
             <i data-lucide="filter" class="w-4 h-4 text-stone-400 shrink-0 mr-1"></i>
             ${months.map(m => `
@@ -1024,13 +966,12 @@
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <!-- Leaderboard -->
             <div class="rounded-3xl glass-card p-6">
               <h3 class="font-bold text-base text-stone-100 flex items-center gap-2 mb-5">
                 <i data-lucide="award" class="w-5 h-5 text-amber-300"></i> Peringkat Penyetor
               </h3>
               <div class="space-y-2.5">
-                ${leaderboard.map((item, idx) => `
+                ${leaderboard.length === 0 ? `<p class="text-sm text-stone-400">Belum ada data anggota.</p>` : leaderboard.map((item, idx) => `
                   <div class="flex items-center justify-between p-3 rounded-2xl bg-white/[0.03] border border-white/[0.06]">
                     <div class="flex items-center gap-3 min-w-0">
                       <span class="w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 ${
@@ -1050,7 +991,6 @@
               </div>
             </div>
 
-            <!-- Riwayat -->
             <div class="lg:col-span-2 space-y-6">
               <div class="rounded-3xl glass-card p-6">
                 <h3 class="font-bold text-base text-stone-100 mb-4">Riwayat Setoran</h3>
@@ -1061,7 +1001,7 @@
                       return `
                         <div class="flex items-center justify-between p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.06]">
                           <div class="min-w-0">
-                            <p class="text-sm font-semibold text-stone-100 truncate">${escapeHtml(m ? m.name : 'Anggota')}</p>
+                            <p class="text-sm font-semibold text-stone-100 truncate">${escapeHtml(m ? m.name : s.memberName || 'Anggota')}</p>
                             <p class="text-xs text-stone-400 mt-0.5">${escapeHtml(s.note)} • ${formatDate(s.date)}</p>
                           </div>
                           <p class="text-sm font-bold text-emerald-300 tabular-nums shrink-0 ml-3">+${formatRupiah(s.amount)}</p>
@@ -1075,7 +1015,7 @@
               <div class="rounded-3xl glass-card p-6">
                 <h3 class="font-bold text-base text-stone-100 mb-4">Catatan Pengeluaran</h3>
                 <div class="space-y-2.5">
-                  ${state.data.expenses.map(e => `
+                  ${state.data.expenses.length === 0 ? `<p class="text-sm text-stone-400 text-center py-4">Belum ada pengeluaran.</p>` : state.data.expenses.map(e => `
                     <div class="flex items-center justify-between p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.06]">
                       <div class="min-w-0">
                         <p class="text-sm font-semibold text-stone-100 truncate">${escapeHtml(e.title)}</p>
@@ -1096,7 +1036,7 @@
     // 5. LOGIN & DASHBOARD ADMIN
     // =========================================================================
     function renderAdmin() {
-      if (state.userRole !== 'admin') {
+      if (!state.session) {
         return `
           <div class="min-h-[60vh] flex items-center justify-center px-4 animate-page">
             <div class="max-w-md w-full rounded-3xl glass-card p-8 shadow-2xl">
@@ -1104,27 +1044,45 @@
                 <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-[#FB7185] via-[#E11D48] to-[#DC2626] flex items-center justify-center shadow-lg shadow-rose-600/30">
                   <i data-lucide="shield-check" class="w-7 h-7 text-white"></i>
                 </div>
-                <h2 class="text-2xl font-bold text-stone-100">Login Admin Circle</h2>
-                <p class="text-xs text-stone-400 mt-1">Demo: <span class="text-[#FB7185] font-semibold">admin@walidaen.com</span> / <span class="text-[#FB7185] font-semibold">admin123</span></p>
+                <h2 class="text-2xl font-bold text-stone-100">Login Circle</h2>
+                <p class="text-xs text-stone-400 mt-1">Gunakan akun Email & Password yang dibuat di Supabase Auth.</p>
               </div>
               <form onsubmit="handleAdminLogin(event)" class="space-y-4">
                 <div>
-                  <label class="block text-xs font-semibold text-stone-300 mb-1.5">Email Admin</label>
-                  <input id="login-email" type="email" value="admin@walidaen.com" required class="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-stone-100 focus:outline-none focus:border-[#E11D48] text-sm" />
+                  <label class="block text-xs font-semibold text-stone-300 mb-1.5">Email</label>
+                  <input id="login-email" type="email" placeholder="nama@email.com" required class="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-stone-100 focus:outline-none focus:border-[#E11D48] text-sm" />
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-stone-300 mb-1.5">Password</label>
                   <div class="relative">
-                    <input id="login-password" type="${state.showPassword ? 'text' : 'password'}" value="admin123" required class="w-full px-4 py-2.5 pr-10 rounded-xl bg-white/[0.04] border border-white/[0.08] text-stone-100 focus:outline-none focus:border-[#E11D48] text-sm" />
+                    <input id="login-password" type="${state.showPassword ? 'text' : 'password'}" placeholder="••••••••" required class="w-full px-4 py-2.5 pr-10 rounded-xl bg-white/[0.04] border border-white/[0.08] text-stone-100 focus:outline-none focus:border-[#E11D48] text-sm" />
                     <button type="button" onclick="state.showPassword=!state.showPassword; render()" class="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-white">
                       <i data-lucide="${state.showPassword ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>
                     </button>
                   </div>
                 </div>
-                <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#E11D48] to-[#DC2626] hover:brightness-110 text-white font-semibold text-sm shadow-lg shadow-rose-600/25 transition-all">
-                  Masuk Dashboard
+                <button type="submit" id="btn-login-submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#E11D48] to-[#DC2626] hover:brightness-110 text-white font-semibold text-sm shadow-lg shadow-rose-600/25 transition-all">
+                  Masuk
                 </button>
               </form>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.userRole !== 'admin') {
+        return `
+          <div class="min-h-[60vh] flex items-center justify-center px-4 animate-page">
+            <div class="max-w-md w-full rounded-3xl glass-card p-8 text-center shadow-2xl">
+              <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-white/[0.06] border border-white/[0.1] flex items-center justify-center text-[#FB7185]">
+                <i data-lucide="user-check" class="w-7 h-7"></i>
+              </div>
+              <h2 class="text-xl font-bold text-stone-100 mb-1">Login sebagai Anggota</h2>
+              <p class="text-xs text-stone-400 mb-6">${escapeHtml(state.session.user.email)}</p>
+              <p class="text-sm text-stone-300 mb-6">Kamu sudah memiliki akses penuh untuk melihat Galeri, Anggota, dan Tabungan Bersama. Hanya akun dengan role <strong>Admin</strong> yang dapat mengubah data.</p>
+              <button onclick="handleLogout()" class="w-full py-2.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/35 border border-rose-500/30 text-rose-200 font-semibold text-sm">
+                Logout
+              </button>
             </div>
           </div>
         `;
@@ -1162,7 +1120,7 @@
             <div class="lg:col-span-2 rounded-3xl glass-card p-6">
               <h3 class="font-bold text-stone-100 mb-4">Daftar Anggota (${state.data.members.length})</h3>
               <div class="space-y-2.5">
-                ${state.data.members.map(m => `
+                ${state.data.members.length === 0 ? `<p class="text-sm text-stone-400">Belum ada anggota.</p>` : state.data.members.map(m => `
                   <div class="flex items-center justify-between p-3 rounded-2xl bg-white/[0.03] border border-white/[0.06] gap-3">
                     <div class="flex items-center gap-3 min-w-0">
                       <img src="${escapeHtml(m.avatar)}" alt="" class="w-10 h-10 rounded-xl object-cover shrink-0" onerror="this.src='https://placehold.co/100x100/140B0E/FB7185?text=U'" />
@@ -1185,17 +1143,17 @@
         tabContent = `
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <form onsubmit="handleAddPhoto(event)" class="rounded-3xl glass-card p-6 space-y-3 h-fit">
-              <h3 class="font-bold text-stone-100 flex items-center gap-2 mb-1"><i data-lucide="upload" class="w-4 h-4 text-[#FB7185]"></i> Tambah / Upload Foto</h3>
+              <h3 class="font-bold text-stone-100 flex items-center gap-2 mb-1"><i data-lucide="upload" class="w-4 h-4 text-[#FB7185]"></i> Upload Foto ke Supabase</h3>
               <div>
-                <label class="text-[11px] text-stone-400 block mb-1">Upload dari HP/Laptop (Base64)</label>
+                <label class="text-[11px] text-stone-400 block mb-1">Pilih dari HP/Laptop (Bucket: gallery)</label>
                 <input type="file" accept="image/*" onchange="handleFileUpload(event)" class="w-full text-xs text-stone-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-rose-600/25 file:text-rose-200 hover:file:bg-rose-600/40 cursor-pointer" />
               </div>
               <div class="text-center text-[11px] text-stone-500">— atau tempel URL gambar —</div>
               <input id="p-url" placeholder="https://images.unsplash.com/..." class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
-              <input id="p-album" required placeholder="Nama Album (bisa buat baru)" value="Ngopi Santai" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+              <input id="p-album" required placeholder="Nama Album" value="Nongkrong" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
               <input id="p-date" type="date" value="${today}" class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
               <textarea id="p-caption" rows="2" placeholder="Caption foto..." class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white"></textarea>
-              <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#E11D48] to-[#DC2626] hover:brightness-110 text-white font-semibold text-sm">Tambahkan ke Galeri</button>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#E11D48] to-[#DC2626] hover:brightness-110 text-white font-semibold text-sm">Upload & Simpan</button>
             </form>
 
             <div class="lg:col-span-2 grid grid-cols-2 sm:grid-cols-3 gap-4 h-fit">
@@ -1249,11 +1207,7 @@
           <form onsubmit="handleSaveHome(event)" class="max-w-xl rounded-3xl glass-card p-6 space-y-4">
             <h3 class="font-bold text-stone-100 flex items-center gap-2"><i data-lucide="settings" class="w-4 h-4 text-[#FB7185]"></i> Edit Teks Beranda</h3>
             <div>
-              <label class="text-xs text-stone-400">Badge Atas</label>
-              <input id="h-badge" value="${escapeHtml(state.data.homeConfig.badge)}" class="w-full mt-1 px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
-            </div>
-            <div>
-              <label class="text-xs text-stone-400">Judul Besar (Hero Title)</label>
+              <label class="text-xs text-stone-400">Judul Besar (Site Name)</label>
               <input id="h-title" value="${escapeHtml(state.data.homeConfig.title)}" class="w-full mt-1 px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
             </div>
             <div>
@@ -1270,9 +1224,9 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 class="text-3xl font-bold text-stone-100 tracking-tight">Dashboard Admin</h2>
-              <p class="text-stone-400 text-sm">Kelola anggota, galeri, tabungan, dan teks beranda.</p>
+              <p class="text-stone-400 text-sm">Terhubung real-time ke Supabase (${escapeHtml(state.session.user.email)}).</p>
             </div>
-            <button onclick="setRole('member')" class="px-4 py-2.5 rounded-xl bg-rose-600/15 hover:bg-rose-600/25 border border-rose-500/30 text-rose-200 font-semibold text-sm flex items-center gap-2 self-start">
+            <button onclick="handleLogout()" class="px-4 py-2.5 rounded-xl bg-rose-600/15 hover:bg-rose-600/25 border border-rose-500/30 text-rose-200 font-semibold text-sm flex items-center gap-2 self-start">
               <i data-lucide="log-out" class="w-4 h-4"></i> Logout Admin
             </button>
           </div>
@@ -1298,145 +1252,172 @@
     }
 
     // =========================================================================
-    // ADMIN HANDLERS
+    // AUTH & ADMIN CRUD HANDLERS (SUPABASE)
     // =========================================================================
-    function handleAdminLogin(e) {
+    async function handleAdminLogin(e) {
       e.preventDefault();
       const email = document.getElementById('login-email').value.trim();
-      const pass = document.getElementById('login-password').value;
-      if (email === 'admin@walidaen.com' && pass === 'admin123') {
-        state.userRole = 'admin';
-        showToast('Selamat datang kembali, Admin!');
-        render();
-      } else {
-        showToast('Email atau password salah!', 'error');
+      const password = document.getElementById('login-password').value;
+      const btn = document.getElementById('btn-login-submit');
+      btn.disabled = true;
+      btn.textContent = 'Memproses...';
+
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        showToast('Login gagal: ' + error.message, 'error');
+        btn.disabled = false;
+        btn.textContent = 'Masuk';
+        return;
       }
+
+      state.session = data.session;
+      await loadUserRole();
+      await fetchAllData();
+      showToast(state.userRole === 'admin' ? 'Selamat datang, Admin!' : 'Berhasil login sebagai Anggota!');
     }
 
-    function handleSaveMember(e) {
+    async function handleLogout() {
+      await sb.auth.signOut();
+      state.session = null;
+      state.userRole = 'guest';
+      state.activeTab = 'home';
+      await fetchAllData();
+      showToast('Berhasil logout.');
+    }
+
+    async function handleSaveMember(e) {
       e.preventDefault();
-      const igHandle = document.getElementById('m-ig').value.trim();
-      const ttHandle = document.getElementById('m-tt').value.trim();
       const payload = {
         name: document.getElementById('m-name').value.trim(),
         nickname: document.getElementById('m-nick').value.trim(),
         origin: document.getElementById('m-origin').value.trim() || 'Indonesia',
-        role: document.getElementById('m-role').value.trim() || 'Anggota',
-        avatar: document.getElementById('m-avatar').value.trim() || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=400&q=80',
-        igHandle,
-        instagram: igHandle ? `https://instagram.com/${igHandle.replace('@', '')}` : '#',
-        ttHandle,
-        tiktok: ttHandle ? `https://tiktok.com/@${ttHandle.replace('@', '')}` : '#',
-        followers: Number(document.getElementById('m-followers').value) || 0,
-        bio: document.getElementById('m-bio').value.trim() || 'Bagian dari keluarga besar WALIDAEN x MAJELUK.'
+        role_in_circle: document.getElementById('m-role').value.trim() || 'Anggota',
+        photo_url: document.getElementById('m-avatar').value.trim() || '',
+        instagram: document.getElementById('m-ig').value.trim(),
+        tiktok: document.getElementById('m-tt').value.trim(),
+        followers_count: Number(document.getElementById('m-followers').value) || 0,
+        bio: document.getElementById('m-bio').value.trim() || ''
       };
+
+      let error;
       if (state.editingMemberId) {
-        state.data.members = state.data.members.map(m => m.id === state.editingMemberId ? { ...m, ...payload } : m);
+        ({ error } = await sb.from('members').update(payload).eq('id', state.editingMemberId));
         state.editingMemberId = null;
-        showToast('Data anggota berhasil diperbarui!');
       } else {
-        state.data.members.push({ ...payload, id: 'm' + Date.now(), joinDate: new Date().toISOString().slice(0, 10) });
-        showToast('Anggota baru berhasil ditambahkan!');
+        ({ error } = await sb.from('members').insert([payload]));
       }
-      saveData();
-      render();
+
+      if (error) return showToast('Gagal menyimpan anggota: ' + error.message, 'error');
+      showToast('Data anggota tersimpan di Supabase!');
+      fetchAllData();
     }
 
     function confirmDeleteMember(id) {
       const m = state.data.members.find(x => x.id === id);
       if (!m) return;
-      askConfirm('Hapus Anggota?', `Yakin ingin menghapus ${m.name} dari circle?`, () => {
-        state.data.members = state.data.members.filter(x => x.id !== id);
-        saveData();
+      askConfirm('Hapus Anggota?', `Yakin ingin menghapus ${m.name} dari circle?`, async () => {
+        const { error } = await sb.from('members').delete().eq('id', id);
+        if (error) return showToast('Gagal menghapus: ' + error.message, 'error');
         showToast('Anggota dihapus.');
-        render();
+        fetchAllData();
       });
     }
 
     function handleFileUpload(e) {
       const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        state.uploadedPhotoBase64 = reader.result;
-        showToast('File foto siap ditambahkan!');
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function handleAddPhoto(e) {
-      e.preventDefault();
-      const urlInput = document.getElementById('p-url').value.trim();
-      const finalUrl = state.uploadedPhotoBase64 || urlInput;
-      if (!finalUrl) return showToast('Pilih file foto atau isi URL gambar!', 'error');
-      state.data.photos.unshift({
-        id: 'p' + Date.now(),
-        url: finalUrl,
-        album: document.getElementById('p-album').value.trim() || 'Umum',
-        date: document.getElementById('p-date').value || new Date().toISOString().slice(0, 10),
-        caption: document.getElementById('p-caption').value.trim() || 'Momen seru bersama circle.'
-      });
-      state.uploadedPhotoBase64 = '';
-      saveData();
-      showToast('Foto berhasil ditambahkan ke galeri!');
-      render();
-    }
-
-    function confirmDeletePhoto(id) {
-      askConfirm('Hapus Foto?', 'Foto ini akan dihapus permanen dari galeri.', () => {
-        state.data.photos = state.data.photos.filter(p => p.id !== id);
-        saveData();
-        showToast('Foto berhasil dihapus.');
-        render();
-      });
-    }
-
-    function handleAddSaving(e) {
-      e.preventDefault();
-      state.data.savings.unshift({
-        id: 's' + Date.now(),
-        memberId: document.getElementById('s-member').value,
-        amount: Number(document.getElementById('s-amount').value),
-        date: document.getElementById('s-date').value,
-        note: document.getElementById('s-note').value.trim() || 'Setoran tabungan'
-      });
-      saveData();
-      showToast('Setoran tabungan berhasil dicatat!');
-      render();
-    }
-
-    function handleAddExpense(e) {
-      e.preventDefault();
-      state.data.expenses.unshift({
-        id: 'e' + Date.now(),
-        title: document.getElementById('e-title').value.trim(),
-        amount: Number(document.getElementById('e-amount').value),
-        date: document.getElementById('e-date').value,
-        note: document.getElementById('e-note').value.trim() || 'Pengeluaran circle'
-      });
-      saveData();
-      showToast('Pengeluaran berhasil dicatat!');
-      render();
-    }
-
-    function handleUpdateTarget() {
-      const val = Number(document.getElementById('target-input').value);
-      if (val > 0) {
-        state.data.savingsTarget = val;
-        saveData();
-        showToast('Target tabungan diperbarui!');
+      if (file) {
+        state.uploadedFile = file;
+        showToast(`File siap diupload: ${file.name}`);
       }
     }
 
-    function handleSaveHome(e) {
+    async function handleAddPhoto(e) {
       e.preventDefault();
-      state.data.homeConfig = {
-        badge: document.getElementById('h-badge').value.trim(),
-        title: document.getElementById('h-title').value.trim(),
+      let finalUrl = document.getElementById('p-url').value.trim();
+
+      if (state.uploadedFile) {
+        const fileExt = state.uploadedFile.name.split('.').pop();
+        const filePath = `photos/${Date.now()}_${Math.random().toString(36).slice(2)}.${fileExt}`;
+        const { error: upErr } = await sb.storage.from('gallery').upload(filePath, state.uploadedFile);
+        if (upErr) return showToast('Upload gagal: ' + upErr.message, 'error');
+        const { data: pub } = sb.storage.from('gallery').getPublicUrl(filePath);
+        finalUrl = pub.publicUrl;
+      }
+
+      if (!finalUrl) return showToast('Pilih file foto atau isi URL gambar!', 'error');
+
+      const { error } = await sb.from('photos').insert([{
+        image_url: finalUrl,
+        album_name: document.getElementById('p-album').value.trim() || 'Umum',
+        photo_date: document.getElementById('p-date').value || new Date().toISOString().slice(0, 10),
+        caption: document.getElementById('p-caption').value.trim() || ''
+      }]);
+
+      if (error) return showToast('Gagal menyimpan foto: ' + error.message, 'error');
+      state.uploadedFile = null;
+      showToast('Foto berhasil ditambahkan ke Supabase!');
+      fetchAllData();
+    }
+
+    function confirmDeletePhoto(id) {
+      askConfirm('Hapus Foto?', 'Foto ini akan dihapus permanen dari galeri.', async () => {
+        const { error } = await sb.from('photos').delete().eq('id', id);
+        if (error) return showToast('Gagal menghapus foto: ' + error.message, 'error');
+        showToast('Foto berhasil dihapus.');
+        fetchAllData();
+      });
+    }
+
+    async function handleAddSaving(e) {
+      e.preventDefault();
+      const memberId = document.getElementById('s-member').value;
+      const member = state.data.members.find(m => m.id === memberId);
+      const { error } = await sb.from('savings_transactions').insert([{
+        type: 'deposit',
+        member_id: memberId || null,
+        member_name: member ? member.name : 'Anggota',
+        amount: Number(document.getElementById('s-amount').value),
+        tx_date: document.getElementById('s-date').value,
+        note: document.getElementById('s-note').value.trim() || 'Setoran tabungan'
+      }]);
+      if (error) return showToast('Gagal mencatat setoran: ' + error.message, 'error');
+      showToast('Setoran tabungan tersimpan!');
+      fetchAllData();
+    }
+
+    async function handleAddExpense(e) {
+      e.preventDefault();
+      const { error } = await sb.from('savings_transactions').insert([{
+        type: 'expense',
+        member_id: null,
+        member_name: document.getElementById('e-title').value.trim(),
+        amount: Number(document.getElementById('e-amount').value),
+        tx_date: document.getElementById('e-date').value,
+        note: document.getElementById('e-note').value.trim() || 'Pengeluaran circle'
+      }]);
+      if (error) return showToast('Gagal mencatat pengeluaran: ' + error.message, 'error');
+      showToast('Pengeluaran tersimpan!');
+      fetchAllData();
+    }
+
+    async function handleUpdateTarget() {
+      const val = Number(document.getElementById('target-input').value);
+      if (val <= 0) return;
+      const { error } = await sb.from('app_settings').update({ savings_target: val }).eq('id', 1);
+      if (error) return showToast('Gagal update target: ' + error.message, 'error');
+      showToast('Target tabungan diperbarui!');
+      fetchAllData();
+    }
+
+    async function handleSaveHome(e) {
+      e.preventDefault();
+      const { error } = await sb.from('app_settings').update({
+        site_name: document.getElementById('h-title').value.trim(),
         tagline: document.getElementById('h-tagline').value.trim()
-      };
-      saveData();
-      showToast('Teks beranda berhasil disimpan!');
+      }).eq('id', 1);
+      if (error) return showToast('Gagal menyimpan beranda: ' + error.message, 'error');
+      showToast('Teks beranda berhasil diperbarui!');
+      fetchAllData();
     }
 
     // Keyboard navigation for Lightbox
@@ -1464,7 +1445,20 @@
       animateCounters();
     }
 
-    window.addEventListener('DOMContentLoaded', render);
+    // INIT
+    window.addEventListener('DOMContentLoaded', async () => {
+      const { data: { session } } = await sb.auth.getSession();
+      state.session = session;
+      await loadUserRole();
+      await fetchAllData();
+      setupRealtime();
+
+      sb.auth.onAuthStateChange(async (_event, newSession) => {
+        state.session = newSession;
+        await loadUserRole();
+        await fetchAllData();
+      });
+    });
   </script>
 </body>
 </html>
