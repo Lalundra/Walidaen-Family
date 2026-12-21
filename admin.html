@@ -48,6 +48,10 @@
     let uploadedFile = null;
     let showPassword = false;
     let loginIdentifier = '';
+    let txFilter = 'month';      // all | week | month | pick
+    let txMonth = '';            // YYYY-MM untuk filter 'pick'
+    let editingTxId = null;
+    let chartMode = 'week';      // week | month
     let confirmCallback = null;
 
     function askConfirm(title, desc, onConfirm) {
@@ -68,6 +72,193 @@
       modal.classList.add('hidden');
       modal.classList.remove('flex');
       confirmCallback = null;
+    }
+
+    // ---------- Riwayat transaksi ----------
+    const pad2 = n => String(n).padStart(2, '0');
+    const localISO = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+
+    function getTxRange() {
+      const now = new Date();
+      if (txFilter === 'week') {
+        const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        start.setDate(start.getDate() - ((start.getDay() + 6) % 7)); // Senin
+        const end = new Date(start); end.setDate(end.getDate() + 6);
+        return { from: localISO(start), to: localISO(end), label: 'Minggu ini' };
+      }
+      if (txFilter === 'month' || txFilter === 'pick') {
+        const ym = txFilter === 'pick' && txMonth ? txMonth : `${now.getFullYear()}-${pad2(now.getMonth() + 1)}`;
+        const [y, m] = ym.split('-').map(Number);
+        const last = new Date(y, m, 0).getDate();
+        const nama = new Date(y, m - 1, 1).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+        return { from: `${ym}-01`, to: `${ym}-${pad2(last)}`, label: txFilter === 'month' ? 'Bulan ini (' + nama + ')' : nama };
+      }
+      return null;
+    }
+
+    function getAllTx() {
+      const dep = appState.data.savings.map(x => ({ ...x, type: 'deposit', title: x.memberName }));
+      const exp = appState.data.expenses.map(x => ({ ...x, type: 'expense', title: x.title }));
+      return [...dep, ...exp].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    }
+
+    const compactRp = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '').replace('.', ',') + 'jt' : n >= 1000 ? Math.round(n / 1000) + 'rb' : String(n);
+    function setChartMode(m) { chartMode = m; renderPage(); }
+
+    function buildTrendChart() {
+      const all = getAllTx();
+      const now = new Date();
+      const buckets = [];
+      if (chartMode === 'week') {
+        const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
+        for (let i = 7; i >= 0; i--) {
+          const st = new Date(mon); st.setDate(st.getDate() - i * 7);
+          const en = new Date(st); en.setDate(en.getDate() + 6);
+          buckets.push({ from: localISO(st), to: localISO(en), label: `${pad2(st.getDate())}/${pad2(st.getMonth() + 1)}`, full: `${formatDate(localISO(st))} – ${formatDate(localISO(en))}` });
+        }
+      } else {
+        for (let i = 5; i >= 0; i--) {
+          const st = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          const en = new Date(st.getFullYear(), st.getMonth() + 1, 0);
+          buckets.push({ from: localISO(st), to: localISO(en), label: st.toLocaleDateString('id-ID', { month: 'short' }), full: st.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }) });
+        }
+      }
+      buckets.forEach(b => {
+        const inRange = all.filter(t => t.date >= b.from && t.date <= b.to);
+        b.inn = inRange.filter(t => t.type === 'deposit').reduce((a, t) => a + t.amount, 0);
+        b.out = inRange.filter(t => t.type === 'expense').reduce((a, t) => a + t.amount, 0);
+      });
+
+      const max = Math.max(1, ...buckets.map(b => Math.max(b.inn, b.out)));
+      const mag = Math.pow(10, Math.floor(Math.log10(max)));
+      const step = [1, 2, 2.5, 5, 10].map(k => k * mag / 2).find(v => v * 4 >= max) || max / 4;
+      const top = step * 4;
+      const W = 480, H = 230, L = 40, R = 8, T = 18, B = 28;
+      const pw = W - L - R, ph = H - T - B, gw = pw / buckets.length, bw = Math.min(18, gw * 0.34);
+      const y = v => T + ph - (v / top) * ph;
+
+      const grid = [0, 1, 2, 3, 4].map(i => `<line x1="${L}" x2="${W - R}" y1="${y(step * i)}" y2="${y(step * i)}" stroke="rgba(255,255,255,0.08)" /><text x="${L - 6}" y="${y(step * i) + 3}" text-anchor="end" font-size="9" fill="#a8a29e">${compactRp(step * i)}</text>`).join('');
+      const bars = buckets.map((b, i) => {
+        const cx = L + gw * i + gw / 2;
+        const bar = (v, dx, color) => v > 0 ? `<rect x="${cx + dx}" y="${y(v)}" width="${bw}" height="${T + ph - y(v)}" rx="3" fill="${color}"></rect><text x="${cx + dx + bw / 2}" y="${y(v) - 4}" text-anchor="middle" font-size="8.5" fill="#d6d3d1">${compactRp(v)}</text>` : '';
+        return `<g><title>${b.full}\nTerkumpul: ${formatRupiah(b.inn)}\nPengeluaran: ${formatRupiah(b.out)}</title>
+          ${bar(b.inn, -bw - 1, '#34D399')}${bar(b.out, 1, '#FB7185')}
+          <text x="${cx}" y="${H - 10}" text-anchor="middle" font-size="10" fill="#a8a29e">${b.label}</text></g>`;
+      }).join('');
+
+      const total = buckets.reduce((a, b) => a + b.inn, 0);
+      const avg = Math.round(total / buckets.length);
+      const best = buckets.reduce((m, b) => b.inn > m.inn ? b : m, buckets[0]);
+      const modeBtn = (id, label) => `<button onclick="setChartMode('${id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${chartMode === id ? 'bg-gradient-to-r from-[#E11D48] to-[#DC2626] text-white' : 'bg-white/[0.05] text-stone-300 hover:bg-white/[0.1]'}">${label}</button>`;
+
+      return `
+        <div class="rounded-3xl glass-card p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="font-bold text-stone-100 flex items-center gap-2"><i data-lucide="bar-chart-3" class="w-4 h-4 text-[#FB7185]"></i> Tren Tabungan</h3>
+              <p class="text-xs text-stone-400 mt-0.5">${chartMode === 'week' ? '8 minggu terakhir' : '6 bulan terakhir'}</p>
+            </div>
+            <div class="flex items-center gap-2">${modeBtn('week', 'Mingguan')}${modeBtn('month', 'Bulanan')}</div>
+          </div>
+          <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="Grafik tren tabungan">${grid}${bars}</svg>
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 mt-3 text-xs text-stone-300">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:#34D399"></span>Terkumpul</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:#FB7185"></span>Pengeluaran</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+            <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08]"><p class="text-[11px] uppercase tracking-wider text-stone-400">Rata-rata terkumpul per ${chartMode === 'week' ? 'minggu' : 'bulan'}</p><p class="text-lg font-bold text-emerald-300 tabular-nums">${formatRupiah(avg)}</p></div>
+            <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08]"><p class="text-[11px] uppercase tracking-wider text-stone-400">Tertinggi</p><p class="text-lg font-bold text-white tabular-nums">${best.inn > 0 ? formatRupiah(best.inn) : '-'}</p><p class="text-[11px] text-stone-400">${best.inn > 0 ? best.full : 'Belum ada setoran'}</p></div>
+          </div>
+        </div>`;
+    }
+
+    function setTxFilter(f) { txFilter = f; editingTxId = null; renderPage(); }
+
+    function buildTxSection() {
+      const range = getTxRange();
+      const list = getAllTx().filter(t => !range || (t.date >= range.from && t.date <= range.to));
+      const totalIn = list.filter(t => t.type === 'deposit').reduce((a, t) => a + t.amount, 0);
+      const totalOut = list.filter(t => t.type === 'expense').reduce((a, t) => a + t.amount, 0);
+      const perMember = {};
+      list.filter(t => t.type === 'deposit').forEach(t => { perMember[t.title] = (perMember[t.title] || 0) + t.amount; });
+      const memberRows = Object.entries(perMember).sort((a, b) => b[1] - a[1]);
+      const editing = editingTxId ? list.concat(getAllTx()).find(t => t.id === editingTxId) : null;
+
+      const filterBtn = (id, label) => `<button onclick="setTxFilter('${id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+        txFilter === id ? 'bg-gradient-to-r from-[#E11D48] to-[#DC2626] text-white' : 'bg-white/[0.05] text-stone-300 hover:bg-white/[0.1]'
+      }">${label}</button>`;
+
+      const editForm = editing ? `
+        <form onsubmit="handleSaveTx(event)" class="mb-5 p-4 rounded-2xl bg-white/[0.04] border border-rose-500/30 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-sm text-stone-100">Edit ${editing.type === 'deposit' ? 'Setoran' : 'Pengeluaran'}</h4>
+            <button type="button" onclick="editingTxId=null; renderPage()" class="text-xs text-stone-400 hover:text-white">Batal</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${editing.type === 'deposit' ? `
+              <select id="tx-member" class="px-3.5 py-2 rounded-xl bg-[#140B0E] border border-white/[0.08] text-sm text-white">
+                ${appState.data.members.map(m => `<option value="${m.id}" ${m.id === editing.memberId ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join('')}
+              </select>
+              <select id="tx-wishlist" class="px-3.5 py-2 rounded-xl bg-[#140B0E] border border-white/[0.08] text-sm text-white">
+                <option value="">Tabungan Umum / Kas</option>
+                ${appState.data.wishlist.map(w => `<option value="${w.id}" ${w.id === editing.wishlistId ? 'selected' : ''}>Wishlist: ${escapeHtml(w.name)}</option>`).join('')}
+              </select>
+            ` : `
+              <input id="tx-title" required placeholder="Nama Keperluan" value="${escapeHtml(editing.title)}" class="sm:col-span-2 px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+            `}
+            <input id="tx-amount" type="number" required min="1" placeholder="Nominal (Rp)" value="${editing.amount}" class="px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+            <input id="tx-date" type="date" required value="${escapeHtml(editing.date || '')}" class="px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+            <input id="tx-note" placeholder="Keterangan" value="${escapeHtml(editing.note)}" class="sm:col-span-2 px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#E11D48] to-[#DC2626] hover:brightness-110 text-white font-semibold text-sm">Simpan Perubahan</button>
+        </form>` : '';
+
+      return `
+        <div class="rounded-3xl glass-card p-6">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
+            <h3 class="font-bold text-stone-100 flex items-center gap-2"><i data-lucide="history" class="w-4 h-4 text-[#FB7185]"></i> Riwayat Transaksi</h3>
+            <div class="flex flex-wrap items-center gap-2">
+              ${filterBtn('week', 'Minggu Ini')}${filterBtn('month', 'Bulan Ini')}${filterBtn('all', 'Semua')}
+              <input type="month" value="${escapeHtml(txMonth || '')}" onchange="txMonth=this.value; txFilter=this.value ? 'pick' : 'month'; editingTxId=null; renderPage()" title="Pilih bulan" class="px-2.5 py-1.5 rounded-xl text-xs bg-[#140B0E] border ${txFilter === 'pick' ? 'border-[#E11D48]' : 'border-white/[0.08]'} text-white" />
+              <button onclick="exportTxCsv()" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white/[0.05] hover:bg-white/[0.1] text-stone-300 flex items-center gap-1.5"><i data-lucide="download" class="w-3.5 h-3.5"></i>CSV</button>
+            </div>
+          </div>
+
+          <p class="text-xs text-stone-400 mb-3">Periode: <strong class="text-stone-200">${range ? escapeHtml(range.label) + ' • ' + formatDate(range.from) + ' – ' + formatDate(range.to) : 'Semua waktu'}</strong></p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+            <div class="p-3.5 rounded-2xl bg-emerald-500/[0.07] border border-emerald-500/20"><p class="text-[11px] uppercase tracking-wider text-stone-400">Terkumpul</p><p class="text-lg font-bold text-emerald-300 tabular-nums">${formatRupiah(totalIn)}</p></div>
+            <div class="p-3.5 rounded-2xl bg-rose-500/[0.07] border border-rose-500/20"><p class="text-[11px] uppercase tracking-wider text-stone-400">Pengeluaran</p><p class="text-lg font-bold text-[#FB7185] tabular-nums">${formatRupiah(totalOut)}</p></div>
+            <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08]"><p class="text-[11px] uppercase tracking-wider text-stone-400">Selisih Periode</p><p class="text-lg font-bold text-white tabular-nums">${formatRupiah(totalIn - totalOut)}</p></div>
+          </div>
+
+          ${memberRows.length ? `
+            <div class="mb-5">
+              <p class="text-xs font-semibold text-stone-300 mb-2">Setoran per anggota</p>
+              <div class="flex flex-wrap gap-2">
+                ${memberRows.map(([n, v]) => `<span class="px-3 py-1.5 rounded-xl bg-white/[0.05] border border-white/[0.08] text-xs text-stone-200">${escapeHtml(n)} • <strong class="text-emerald-300">${formatRupiah(v)}</strong></span>`).join('')}
+              </div>
+            </div>` : ''}
+
+          ${editForm}
+
+          <div class="space-y-2 max-h-[520px] overflow-y-auto pr-1">
+            ${list.length === 0 ? '<p class="text-sm text-stone-400">Belum ada transaksi pada periode ini.</p>' : list.map(t => `
+              <div class="flex items-center justify-between p-3 rounded-2xl border gap-3 ${editingTxId === t.id ? 'border-[#FB7185] bg-white/[0.05]' : 'bg-white/[0.03] border-white/[0.06]'}">
+                <div class="min-w-0">
+                  <p class="text-sm font-semibold text-stone-100 truncate">
+                    <span class="${t.type === 'deposit' ? 'text-emerald-300' : 'text-[#FB7185]'}">${t.type === 'deposit' ? '+' : '−'} ${formatRupiah(t.amount)}</span>
+                    <span class="text-stone-400 font-normal"> • ${escapeHtml(t.title)}</span>
+                  </p>
+                  <p class="text-xs text-stone-400 truncate">${formatDate(t.date)}${t.note ? ' • ' + escapeHtml(t.note) : ''}</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button onclick="editingTxId='${t.id}'; renderPage()" title="Edit" class="p-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 text-rose-200"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
+                  <button onclick="confirmDeleteTx('${t.id}')" title="Hapus" class="p-2 rounded-xl bg-red-600/20 hover:bg-red-600/35 text-red-300"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
+              </div>`).join('')}
+          </div>
+        </div>`;
     }
 
     function renderPage() {
@@ -299,6 +490,10 @@
                 <button onclick="handleUpdateTarget()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#E11D48] to-[#DC2626] text-white font-semibold text-sm">Perbarui Target</button>
               </div>
             </div>
+
+            ${buildTrendChart()}
+
+            ${buildTxSection()}
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <form onsubmit="handleSaveWishlist(event)" class="rounded-3xl glass-card p-6 space-y-3 h-fit">
@@ -590,6 +785,63 @@
       showToast('Pengeluaran tersimpan!');
       await fetchAllData();
       renderPage();
+    }
+
+    async function handleSaveTx(e) {
+      e.preventDefault();
+      const tx = getAllTx().find(t => t.id === editingTxId);
+      if (!tx) return;
+      const amount = Number(document.getElementById('tx-amount').value);
+      if (!(amount > 0)) return showToast('Nominal harus lebih dari 0.', 'error');
+      const payload = {
+        amount,
+        tx_date: document.getElementById('tx-date').value,
+        note: document.getElementById('tx-note').value.trim()
+      };
+      if (tx.type === 'deposit') {
+        const memberId = document.getElementById('tx-member').value;
+        const member = appState.data.members.find(m => m.id === memberId);
+        payload.member_id = memberId || null;
+        payload.member_name = member ? member.name : tx.title;
+        payload.wishlist_id = document.getElementById('tx-wishlist').value || null;
+      } else {
+        payload.member_name = document.getElementById('tx-title').value.trim();
+      }
+      const { data, error } = await sb.from('savings_transactions').update(payload).eq('id', editingTxId).select();
+      if (error) return showToast('Gagal menyimpan: ' + error.message, 'error');
+      if (!data || !data.length) return showToast('Tidak ada yang tersimpan. Cek izin (RLS) update di Supabase.', 'error');
+      editingTxId = null;
+      showToast('Transaksi diperbarui!');
+      await fetchAllData();
+      renderPage();
+    }
+
+    function confirmDeleteTx(id) {
+      const tx = getAllTx().find(t => t.id === id);
+      if (!tx) return;
+      askConfirm('Hapus Transaksi?', `${tx.type === 'deposit' ? 'Setoran' : 'Pengeluaran'} ${formatRupiah(tx.amount)} (${tx.title}) akan dihapus permanen.`, async () => {
+        const { data, error } = await sb.from('savings_transactions').delete().eq('id', id).select();
+        if (error) return showToast('Gagal menghapus: ' + error.message, 'error');
+        if (!data || !data.length) return showToast('Tidak ada yang terhapus. Cek izin (RLS) delete di Supabase.', 'error');
+        if (editingTxId === id) editingTxId = null;
+        showToast('Transaksi dihapus.');
+        await fetchAllData();
+        renderPage();
+      });
+    }
+
+    function exportTxCsv() {
+      const range = getTxRange();
+      const list = getAllTx().filter(t => !range || (t.date >= range.from && t.date <= range.to));
+      const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+      const rows = [['Tanggal', 'Jenis', 'Nama', 'Nominal', 'Keterangan'].map(q).join(',')]
+        .concat(list.map(t => [t.date, t.type === 'deposit' ? 'Setoran' : 'Pengeluaran', t.title, t.amount, t.note].map(q).join(',')));
+      const blob = new Blob(['\ufeff' + rows.join('\n')], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'riwayat-tabungan.csv';
+      a.click();
+      URL.revokeObjectURL(a.href);
     }
 
     async function handleUpdateTarget() {
