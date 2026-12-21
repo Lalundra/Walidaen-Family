@@ -250,13 +250,13 @@
       return n >= 1000 ? (n / 1000).toFixed(1).replace('.0', '') + 'K' : String(n);
     };
 
-    const escapeHtml = (str) => {
+const escapeHtml = (str) => {
       return String(str || '')
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"')
-        .replace(/'/g, ''');
+        .replace(/&/g, '&' + 'amp;')
+        .replace(/</g, '&' + 'lt;')
+        .replace(/>/g, '&' + 'gt;')
+        .replace(/"/g, '&' + 'quot;')
+        .replace(/'/g, '&' + '#39;');
     };
 
     const getTotals = () => {
