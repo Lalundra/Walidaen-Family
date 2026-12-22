@@ -4,54 +4,45 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tabungan Bersama — WALIDAEN x MAJELUK FAMILY</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="css/style.css" />
-  <link rel="stylesheet" href="css/tailwind.css" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23FDA4AF'/%3E%3Cstop offset='55%25' stop-color='%23E11D48'/%3E%3Cstop offset='100%25' stop-color='%23881337'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230B0608'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='url(%23g)' stroke-width='2.5'/%3E%3Ctext x='32' y='40' font-family='sans-serif' font-size='22' font-weight='800' fill='%23FDA4AF' text-anchor='middle'%3EWM%3C/text%3E%3C/svg%3E" />
 </head>
-<body class="min-h-screen relative selection:bg-rose-600/40 selection:text-white pb-24 md:pb-16">
-  <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
-    <div class="ambient-orb absolute -top-52 -left-32 w-[38rem] h-[38rem] rounded-full bg-[#E11D48]/18 blur-[150px]"></div>
-    <div class="ambient-orb absolute top-[24%] -right-36 w-[34rem] h-[34rem] rounded-full bg-[#DC2626]/14 blur-[150px]" style="animation-delay: 4s;"></div>
-  </div>
+<body class="min-h-screen relative selection:bg-rose-600/40 selection:text-white pb-28 md:pb-16">
+  <div class="fixed inset-0 pointer-events-none -z-10 bg-luxury-grid mask-luxury"></div>
 
   <header id="site-header" class="sticky top-0 z-40 px-4 sm:px-6 pt-3 pb-2"></header>
   <main id="app-content" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-10"></main>
-  <nav id="mobile-nav" class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#10080B]/92 backdrop-blur-2xl border-t border-white/[0.08] px-2 py-2 flex items-center justify-around shadow-[0_-10px_30px_rgba(0,0,0,0.5)]"></nav>
+  <nav id="mobile-nav" class="md:hidden fixed bottom-3 left-4 right-4 z-40 rounded-2xl bg-[#0B0608]/95 border border-white/[0.12] px-2 py-2 flex items-center justify-around shadow-[0_18px_45px_rgba(0,0,0,0.75)]"></nav>
 
   <script src="js/config.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/motion.js"></script>
   <script>
     let monthFilter = 'Semua';
 
-    function renderGuestGate() {
-      return `
-        <div class="min-h-[60vh] flex items-center justify-center px-4 animate-page">
-          <div class="max-w-md w-full rounded-3xl glass-card p-8 text-center shadow-2xl">
-            <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-gradient-to-br from-[#E11D48]/25 to-[#DC2626]/20 border border-rose-500/25 flex items-center justify-center">
-              <i data-lucide="lock" class="w-7 h-7 text-[#FB7185]"></i>
-            </div>
-            <h2 class="text-2xl font-bold text-stone-100 mb-2">Akses Khusus Circle</h2>
-            <p class="text-stone-400 text-sm mb-6 leading-relaxed">
-              Halaman <strong class="text-white">Tabungan Bersama</strong> dilindungi Supabase RLS dan hanya dapat dibuka oleh anggota yang sudah login.
-            </p>
-            <a href="admin.html" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#E11D48] to-[#DC2626] hover:brightness-110 text-white font-semibold text-sm shadow-lg shadow-rose-600/25 transition-all flex items-center justify-center gap-2">
-              <i data-lucide="log-in" class="w-4 h-4"></i> Login sebagai Anggota
-            </a>
-          </div>
-        </div>
-      `;
-    }
-
     function renderPage() {
       const container = document.getElementById('app-content');
-      if (!appState.session) {
-        container.innerHTML = renderGuestGate();
-        lucide.createIcons();
+      if (!hasAnySession()) {
+        container.innerHTML = `
+          <div class="min-h-[60vh] flex items-center justify-center px-4 animate-page">
+            <div class="max-w-md w-full rounded-3xl glass-card top-glint p-8 text-center">
+              <div class="w-14 h-14 mx-auto mb-5 rounded-2xl bg-rose-500/15 border border-rose-400/25 flex items-center justify-center text-[#FDA4AF]">
+                <i data-lucide="lock" class="w-6 h-6"></i>
+              </div>
+              <h2 class="text-2xl font-bold text-white mb-2">Akses Khusus Circle</h2>
+              <p class="text-stone-400 text-sm mb-6">Login sebagai Admin (Email) atau Anggota (Nama / Panggilan + password <code class="text-rose-200">123654</code>) untuk melihat kas.</p>
+              <a href="admin.html" class="btn-luxury w-full py-3 rounded-xl text-white font-semibold text-sm inline-flex items-center justify-center gap-2">
+                <i data-lucide="log-in" class="w-4 h-4"></i> Masuk Akun
+              </a>
+            </div>
+          </div>`;
+        if (window.lucide) lucide.createIcons();
         return;
       }
 
@@ -61,28 +52,9 @@
       const target = Number(appState.data.savingsTarget) || 1;
       const percent = Math.max(0, Math.min(100, Math.round((balance / target) * 100)));
 
-      // Hitung progres Wishlist
       const wishlist = appState.data.wishlist || [];
       const purchasedCount = wishlist.filter(w => w.isPurchased).length;
-      const totalWishlistCount = wishlist.length;
-      const wishlistPercent = totalWishlistCount > 0 ? Math.round((purchasedCount / totalWishlistCount) * 100) : 0;
-      const totalWishlistBudget = wishlist.reduce((s, w) => s + Number(w.estimatedPrice || 0), 0);
-
-      // Siapa saja yang mengumpulkan (seluruh waktu)
-      const contributorMap = {};
-      appState.data.savings.forEach(s => {
-        const key = s.memberId || s.memberName || 'Anggota';
-        if (!contributorMap[key]) {
-          const m = appState.data.members.find(x => x.id === s.memberId);
-          contributorMap[key] = {
-            name: m ? m.nickname : (s.memberName || 'Anggota'),
-            avatar: m ? m.avatar : DEFAULT_AVATAR,
-            total: 0
-          };
-        }
-        contributorMap[key].total += Number(s.amount || 0);
-      });
-      const contributors = Object.values(contributorMap).sort((a, b) => b.total - a.total);
+      const wishlistPercent = wishlist.length ? Math.round((purchasedCount / wishlist.length) * 100) : 0;
 
       const months = ['Semua', ...Array.from(new Set(appState.data.savings.map(s => (s.date || '').slice(0, 7)).filter(Boolean))).sort().reverse()];
       const filteredSavings = (monthFilter === 'Semua'
@@ -104,217 +76,115 @@
         <div class="space-y-8 animate-page">
           <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <h2 class="text-3xl font-bold text-stone-100 tracking-tight">Tabungan Bersama</h2>
-              <p class="text-stone-400 text-sm mt-1">Transparan, rapi, dan tersinkron real-time lewat Supabase.</p>
+              <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-[#FDA4AF] mb-1">Keuangan Privat</p>
+              <h2 class="text-3xl font-bold text-white tracking-tight">Tabungan Bersama</h2>
             </div>
-            <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-500/10 border border-amber-400/20 text-amber-200 text-xs font-semibold">
-              <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
-              Hanya pencatatan, tidak memproses pembayaran.
-            </div>
+            <span class="text-xs text-stone-400 glass-card px-3.5 py-2 rounded-xl">Pencatatan real-time • Tanpa transaksi gateway</span>
           </div>
 
-          <!-- RINGKASAN SALDO -->
-          <div class="rounded-3xl bg-gradient-to-br from-[#2B0A13]/60 via-[#11080B]/88 to-[#1F0709]/65 border border-rose-500/[0.16] backdrop-blur-2xl p-6 sm:p-8 shadow-xl">
+          <div class="rounded-3xl glass-card top-glint p-6 sm:p-8">
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-7">
               <div>
-                <p class="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-1">Sisa Saldo Bersih</p>
+                <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-400 mb-1">Saldo Bersih</p>
                 <p class="text-3xl sm:text-4xl font-extrabold text-white tabular-nums"><span data-count="${balance}" data-currency="true">Rp 0</span></p>
               </div>
-              <div class="flex items-center gap-4">
-                <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-400/20 flex items-center justify-center text-emerald-300 shrink-0">
-                  <i data-lucide="trending-up" class="w-5 h-5"></i>
-                </div>
-                <div>
-                  <p class="text-xs text-stone-400">Total Masuk</p>
-                  <p class="text-lg font-bold text-emerald-300 tabular-nums">${formatRupiah(totalSavings)}</p>
-                </div>
+              <div>
+                <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-400 mb-1">Total Masuk</p>
+                <p class="text-xl font-bold text-emerald-300 tabular-nums">${formatRupiah(totalSavings)}</p>
               </div>
-              <div class="flex items-center gap-4">
-                <div class="w-11 h-11 rounded-2xl bg-rose-600/20 border border-rose-400/25 flex items-center justify-center text-[#FB7185] shrink-0">
-                  <i data-lucide="trending-down" class="w-5 h-5"></i>
-                </div>
-                <div>
-                  <p class="text-xs text-stone-400">Total Pengeluaran</p>
-                  <p class="text-lg font-bold text-[#FB7185] tabular-nums">${formatRupiah(totalExpenses)}</p>
-                </div>
+              <div>
+                <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-400 mb-1">Total Keluar</p>
+                <p class="text-xl font-bold text-[#FDA4AF] tabular-nums">${formatRupiah(totalExpenses)}</p>
               </div>
             </div>
-
-            <div>
-              <div class="flex items-center justify-between text-xs sm:text-sm mb-2.5">
-                <span class="text-stone-300">Menuju target <strong class="text-white tabular-nums">${formatRupiah(target)}</strong></span>
-                <span class="font-bold text-[#FB7185] tabular-nums">${percent}%</span>
-              </div>
-              <div class="w-full h-3 rounded-full bg-white/[0.08] overflow-hidden">
-                <div class="h-full rounded-full bg-gradient-to-r from-[#DC2626] via-[#E11D48] to-[#FB7185] transition-all duration-1000" style="width: ${percent}%"></div>
-              </div>
+            <div class="flex justify-between text-xs mb-2">
+              <span class="text-stone-400">Target Kas: <strong class="text-white">${formatRupiah(target)}</strong></span>
+              <span class="font-bold text-[#FDA4AF]">${percent}%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-white/[0.08] overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r from-[#E11D48] to-[#FDA4AF]" style="width:${percent}%"></div>
             </div>
           </div>
 
-          <!-- WISHLIST / TARGET BELANJA -->
-          <section class="rounded-3xl glass-card p-6 sm:p-7 space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <section class="rounded-3xl glass-card p-6 sm:p-7 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
               <div>
-                <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-[#FB7185] mb-1">Rencana Pengeluaran</p>
-                <h3 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
-                  <i data-lucide="shopping-bag" class="w-5 h-5 text-[#FB7185]"></i> Daftar Kebutuhan & Target Belanja
-                </h3>
-                <p class="text-xs text-stone-400 mt-1">
-                  ${purchasedCount} dari ${totalWishlistCount} item sudah berhasil dibeli • Total estimasi <strong class="text-stone-200">${formatRupiah(totalWishlistBudget)}</strong>
-                </p>
+                <h3 class="text-xl font-bold text-white">Daftar Kebutuhan & Wishlist</h3>
+                <p class="text-xs text-stone-400 mt-0.5">${purchasedCount} dari ${wishlist.length} item selesai dibeli</p>
               </div>
-              <div class="text-left sm:text-right shrink-0">
-                <p class="text-xs text-stone-400">List Terbeli</p>
-                <p class="text-2xl font-extrabold ${wishlistPercent === 100 && totalWishlistCount > 0 ? 'text-emerald-400' : 'text-[#FB7185]'} tabular-nums">${wishlistPercent}%</p>
-              </div>
+              <p class="text-2xl font-extrabold ${wishlistPercent === 100 && wishlist.length ? 'text-emerald-400' : 'text-[#FDA4AF]'} tabular-nums">${wishlistPercent}%</p>
             </div>
-
-            <div class="w-full h-2.5 rounded-full bg-white/[0.07] overflow-hidden">
-              <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-700" style="width: ${wishlistPercent}%"></div>
-            </div>
-
-            ${wishlist.length === 0
-              ? `<div class="text-center py-8 text-sm text-stone-400 border border-dashed border-white/[0.1] rounded-2xl">Belum ada daftar belanja. Admin dapat menambahkannya di Dashboard Admin → tab Tabungan.</div>`
-              : `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  ${wishlist.map(item => {
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${wishlist.length === 0
+                ? `<div class="col-span-full text-center py-8 text-sm text-stone-400">Belum ada item wishlist.</div>`
+                : wishlist.map(item => {
+                    const allocated = appState.data.savings.filter(s => s.wishlistId === item.id);
+                    const allocTotal = allocated.reduce((sum, x) => sum + Number(x.amount || 0), 0);
                     const price = Number(item.estimatedPrice) || 0;
-                    const itemPct = item.isPurchased ? 100 : (price > 0 ? Math.min(100, Math.round((balance / price) * 100)) : 0);
+                    const itemPct = item.isPurchased ? 100 : (price > 0 ? Math.min(100, Math.round((allocTotal / price) * 100)) : 0);
+                    const names = [...new Set(allocated.map(x => {
+                      const m = appState.data.members.find(mm => mm.id === x.memberId);
+                      return m ? m.nickname : (x.memberName || 'Anggota');
+                    }))];
                     return `
-                      <div class="rounded-2xl p-4 sm:p-5 border transition-all ${
-                        item.isPurchased
-                          ? 'bg-emerald-500/[0.06] border-emerald-500/30'
-                          : 'bg-white/[0.03] border-white/[0.08] hover:border-rose-500/30'
-                      }">
-                        <div class="flex items-start justify-between gap-3 mb-3">
-                          <div class="flex items-start gap-3 min-w-0">
-                            <div class="mt-0.5 w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${
-                              item.isPurchased
-                                ? 'bg-emerald-500 text-stone-950'
-                                : 'bg-white/[0.06] border border-white/[0.15] text-stone-500'
-                            }">
-                              <i data-lucide="${item.isPurchased ? 'check' : 'clock'}" class="w-3.5 h-3.5"></i>
-                            </div>
-                            <div class="min-w-0">
-                              <h4 class="font-bold text-sm sm:text-base ${item.isPurchased ? 'text-emerald-200 line-through decoration-emerald-400/60' : 'text-stone-100'}">${escapeHtml(item.name)}</h4>
-                              ${item.note ? `<p class="text-xs text-stone-400 mt-0.5">${escapeHtml(item.note)}</p>` : ''}
-                            </div>
+                      <div class="rounded-2xl p-5 border ${item.isPurchased ? 'bg-emerald-500/[0.06] border-emerald-400/30' : 'bg-white/[0.025] border-white/[0.08]'}">
+                        <div class="flex items-start justify-between gap-3 mb-2">
+                          <div>
+                            <h4 class="font-bold text-sm ${item.isPurchased ? 'text-emerald-200 line-through' : 'text-white'}">${escapeHtml(item.name)}</h4>
+                            <p class="text-xs text-stone-400 mt-0.5">Estimasi ${formatRupiah(price)} • Terkumpul <strong class="text-rose-200">${formatRupiah(allocTotal)}</strong></p>
                           </div>
-                          ${item.isPurchased
-                            ? `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 shrink-0">Sudah Dibeli</span>`
-                            : `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-500/15 text-rose-200 border border-rose-400/25 shrink-0">${itemPct}% Dana</span>`
-                          }
-                        </div>
-
-                        <div class="flex items-center justify-between text-xs mb-1.5">
-                          <span class="text-stone-400">Estimasi: <strong class="text-stone-200 tabular-nums">${formatRupiah(price)}</strong></span>
-                          <span class="${item.isPurchased ? 'text-emerald-300' : 'text-stone-300'} font-semibold">
-                            ${item.isPurchased ? (item.purchasedDate ? 'Dibeli ' + formatDate(item.purchasedDate) : 'Selesai') : (balance >= price ? 'Saldo Cukup!' : 'Kurang ' + formatRupiah(Math.max(0, price - balance)))}
-                          </span>
+                          <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase ${item.isPurchased ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/15 text-rose-200'}">${item.isPurchased ? 'Sudah Dibeli' : itemPct + '%'}</span>
                         </div>
                         <div class="w-full h-1.5 rounded-full bg-white/[0.08] overflow-hidden mb-3">
-                          <div class="h-full rounded-full ${item.isPurchased ? 'bg-emerald-400' : (itemPct >= 100 ? 'bg-emerald-400' : 'bg-gradient-to-r from-[#E11D48] to-[#FB7185]')} transition-all duration-700" style="width: ${itemPct}%"></div>
+                          <div class="h-full rounded-full ${item.isPurchased ? 'bg-emerald-400' : 'bg-gradient-to-r from-[#E11D48] to-[#FDA4AF]'}" style="width:${itemPct}%"></div>
                         </div>
-
-                        <!-- Siapa saja yang mengumpulkan -->
-                        <div class="pt-2.5 border-t border-white/[0.06] flex items-center justify-between gap-2">
-                          <span class="text-[11px] text-stone-400 shrink-0">Terkumpul oleh:</span>
-                          <div class="flex flex-wrap items-center justify-end gap-1.5">
-                            ${contributors.length === 0
-                              ? `<span class="text-[11px] text-stone-500">Belum ada setoran</span>`
-                              : contributors.slice(0, 6).map(c => `
-                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/[0.05] border border-white/[0.08] text-[10px] text-stone-200" title="${formatRupiah(c.total)}">
-                                  ${escapeHtml(c.name)}
-                                </span>
-                              `).join('') + (contributors.length > 6 ? `<span class="text-[10px] text-stone-400">+${contributors.length - 6}</span>` : '')
-                            }
-                          </div>
-                        </div>
-                      </div>
-                    `;
-                  }).join('')}
-                </div>`
-            }
+                        <p class="text-[11px] text-stone-400">Penyetor: <span class="text-stone-200">${names.length ? escapeHtml(names.join(', ')) : 'Belum ada alokasi khusus'}</span></p>
+                      </div>`;
+                  }).join('')
+              }
+            </div>
           </section>
 
-          <!-- FILTER BULAN -->
-          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-            <i data-lucide="filter" class="w-4 h-4 text-stone-400 shrink-0 mr-1"></i>
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
             ${months.map(m => `
-              <button onclick="monthFilter='${m}'; renderPage()" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
-                monthFilter === m
-                  ? 'bg-gradient-to-r from-[#E11D48] to-[#DC2626] text-white'
-                  : 'glass-card text-stone-300 hover:bg-white/[0.08]'
-              }">${m === 'Semua' ? 'Semua Bulan' : m}</button>
+              <button onclick="monthFilter='${m}'; renderPage()" class="px-3.5 py-1.5 rounded-full text-xs font-semibold ${monthFilter === m ? 'btn-luxury text-white' : 'glass-card text-stone-300'}">${m === 'Semua' ? 'Semua Bulan' : m}</button>
             `).join('')}
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div class="rounded-3xl glass-card p-6">
-              <h3 class="font-bold text-base text-stone-100 flex items-center gap-2 mb-5">
-                <i data-lucide="award" class="w-5 h-5 text-amber-300"></i> Peringkat Penyetor
-              </h3>
-              <div class="space-y-2.5">
-                ${leaderboard.length === 0 ? `<p class="text-sm text-stone-400">Belum ada data anggota.</p>` : leaderboard.map((item, idx) => `
-                  <div class="flex items-center justify-between p-3 rounded-2xl bg-white/[0.03] border border-white/[0.06]">
-                    <div class="flex items-center gap-3 min-w-0">
-                      <span class="w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 ${
-                        idx === 0 ? 'bg-amber-300 text-stone-950' :
-                        idx === 1 ? 'bg-stone-300 text-stone-950' :
-                        idx === 2 ? 'bg-[#E11D48] text-white' : 'bg-white/10 text-stone-300'
-                      }">${idx + 1}</span>
-                      <img loading="lazy" decoding="async" src="${escapeHtml(item.member.avatar)}" alt="" class="w-9 h-9 rounded-xl object-cover shrink-0" onerror="this.onerror=null;this.src=DEFAULT_AVATAR;" />
-                      <div class="min-w-0">
-                        <p class="text-sm font-semibold text-stone-100 truncate">${escapeHtml(item.member.nickname)}</p>
-                        <p class="text-[11px] text-stone-400">${item.count}x menabung</p>
-                      </div>
-                    </div>
-                    <p class="text-xs font-bold text-[#FB7185] tabular-nums shrink-0 ml-2">${formatRupiah(item.total)}</p>
+            <div class="rounded-3xl glass-card p-6 space-y-2.5 h-fit">
+              <h3 class="font-bold text-white mb-3">Peringkat Penyetor</h3>
+              ${leaderboard.map((item, idx) => `
+                <div class="flex items-center justify-between p-3 rounded-2xl bg-white/[0.03] border border-white/[0.06]">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center bg-white/10 text-stone-200">${idx + 1}</span>
+                    <img src="${escapeHtml(item.member.avatar)}" loading="lazy" decoding="async" alt="" class="w-8 h-8 rounded-xl object-cover" onerror="this.onerror=null;this.src=DEFAULT_AVATAR;" />
+                    <span class="text-sm font-semibold text-white truncate">${escapeHtml(item.member.nickname)}</span>
                   </div>
-                `).join('')}
-              </div>
+                  <span class="text-xs font-bold text-[#FDA4AF] tabular-nums">${formatRupiah(item.total)}</span>
+                </div>`).join('')}
             </div>
 
-            <div class="lg:col-span-2 space-y-6">
-              <div class="rounded-3xl glass-card p-6">
-                <h3 class="font-bold text-base text-stone-100 mb-4">Riwayat Setoran</h3>
-                <div class="space-y-2.5 max-h-[340px] overflow-y-auto pr-1">
-                  ${filteredSavings.length === 0 ? `<p class="text-sm text-stone-400 text-center py-6">Belum ada setoran di bulan ini.</p>` :
-                    filteredSavings.map(s => {
-                      const m = appState.data.members.find(x => x.id === s.memberId);
-                      return `
-                        <div class="flex items-center justify-between p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.06]">
-                          <div class="min-w-0">
-                            <p class="text-sm font-semibold text-stone-100 truncate">${escapeHtml(m ? m.name : s.memberName || 'Anggota')}</p>
-                            <p class="text-xs text-stone-400 mt-0.5">${escapeHtml(s.note)} • ${formatDate(s.date)}</p>
-                          </div>
-                          <p class="text-sm font-bold text-emerald-300 tabular-nums shrink-0 ml-3">+${formatRupiah(s.amount)}</p>
-                        </div>
-                      `;
-                    }).join('')
-                  }
-                </div>
-              </div>
-
-              <div class="rounded-3xl glass-card p-6">
-                <h3 class="font-bold text-base text-stone-100 mb-4">Catatan Pengeluaran</h3>
-                <div class="space-y-2.5">
-                  ${appState.data.expenses.length === 0 ? `<p class="text-sm text-stone-400 text-center py-4">Belum ada pengeluaran.</p>` : appState.data.expenses.map(e => `
-                    <div class="flex items-center justify-between p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.06]">
-                      <div class="min-w-0">
-                        <p class="text-sm font-semibold text-stone-100 truncate">${escapeHtml(e.title)}</p>
-                        <p class="text-xs text-stone-400 mt-0.5">${escapeHtml(e.note)} • ${formatDate(e.date)}</p>
-                      </div>
-                      <p class="text-sm font-bold text-[#FB7185] tabular-nums shrink-0 ml-3">-${formatRupiah(e.amount)}</p>
+            <div class="lg:col-span-2 rounded-3xl glass-card p-6 space-y-2.5">
+              <h3 class="font-bold text-white mb-3">Riwayat Setoran</h3>
+              ${filteredSavings.length === 0 ? `<p class="text-sm text-stone-400">Belum ada setoran.</p>` : filteredSavings.map(s => {
+                const wish = appState.data.wishlist.find(w => w.id === s.wishlistId);
+                return `
+                  <div class="flex items-center justify-between p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.06]">
+                    <div class="min-w-0">
+                      <p class="text-sm font-semibold text-white truncate">${escapeHtml(s.memberName || 'Anggota')}</p>
+                      <p class="text-xs text-stone-400">${escapeHtml(s.note)} • ${wish ? 'Wishlist: ' + escapeHtml(wish.name) : 'Kas Umum'} • ${formatDate(s.date)}</p>
                     </div>
-                  `).join('')}
-                </div>
-              </div>
+                    <span class="text-sm font-bold text-emerald-300 tabular-nums shrink-0 ml-3">+${formatRupiah(s.amount)}</span>
+                  </div>`;
+              }).join('')}
             </div>
           </div>
         </div>
       `;
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
       animateCounters();
+      if (window.refreshMotion) refreshMotion(document.getElementById('app-content'));
     }
 
     window.addEventListener('DOMContentLoaded', () => initApp('savings', renderPage));
