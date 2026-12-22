@@ -20,6 +20,7 @@
   <main id="app-content" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-10"></main>
   <nav id="mobile-nav" class="md:hidden fixed bottom-3 left-4 right-4 z-40 rounded-2xl bg-[#0B0608]/95 border border-white/[0.12] px-2 py-2 flex items-center justify-around shadow-[0_18px_45px_rgba(0,0,0,0.75)]"></nav>
 
+  <!-- MODAL KONFIRMASI -->
   <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-[#050305]/90 items-center justify-center p-4">
     <div class="max-w-sm w-full rounded-3xl bg-[#12090D] border border-white/[0.1] p-6 text-center shadow-2xl animate-page">
       <h3 id="confirm-title" class="text-lg font-bold text-white mb-1">Konfirmasi Hapus</h3>
@@ -31,12 +32,69 @@
     </div>
   </div>
 
+  <!-- MODAL EDIT TRANSAKSI KAS (SETORAN / PENGELUARAN) -->
+  <div id="tx-modal" class="fixed inset-0 z-50 hidden bg-[#050305]/90 items-center justify-center p-4">
+    <form onsubmit="handleUpdateTransaction(event)" class="max-w-md w-full rounded-3xl bg-[#12090D] border border-rose-400/25 p-6 space-y-3.5 shadow-2xl animate-page">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#FDA4AF]">Ledger Editor</p>
+          <h3 id="tx-modal-title" class="text-lg font-bold text-white">Edit Transaksi Kas</h3>
+        </div>
+        <button type="button" onclick="closeTxModal()" class="p-2 rounded-xl bg-white/[0.05] text-stone-300 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <input id="tx-edit-id" type="hidden" />
+      <input id="tx-edit-type" type="hidden" />
+
+      <div id="tx-member-wrap">
+        <label class="block text-xs text-stone-400 mb-1">Siapa yang Bayar (Anggota)</label>
+        <select id="tx-edit-member" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0608] border border-white/[0.1] text-sm text-white">
+          <option value="">— Pilih Anggota / Manual —</option>
+        </select>
+      </div>
+
+      <div>
+        <label id="tx-label-wrap" class="block text-xs text-stone-400 mb-1">Nama Pembayar / Keperluan</label>
+        <input id="tx-edit-name" required class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.1] text-sm text-white" />
+      </div>
+
+      <div id="tx-wishlist-wrap">
+        <label class="block text-xs text-stone-400 mb-1">Alokasi Wishlist</label>
+        <select id="tx-edit-wishlist" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0608] border border-white/[0.1] text-sm text-white">
+          <option value="">Tabungan Umum</option>
+        </select>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs text-stone-400 mb-1">Nominal (Rp)</label>
+          <input id="tx-edit-amount" type="number" min="1" required class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.1] text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-stone-400 mb-1">Tanggal</label>
+          <input id="tx-edit-date" type="date" required class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.1] text-sm text-white" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs text-stone-400 mb-1">Catatan</label>
+        <input id="tx-edit-note" placeholder="Catatan transaksi" class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.1] text-sm text-white" />
+      </div>
+
+      <div class="flex gap-3 pt-2">
+        <button type="button" onclick="closeTxModal()" class="flex-1 py-2.5 rounded-xl bg-white/[0.06] text-stone-200 font-semibold text-sm">Batal</button>
+        <button type="submit" class="flex-1 py-2.5 rounded-xl btn-luxury text-white font-semibold text-sm">Simpan Perubahan</button>
+      </div>
+    </form>
+  </div>
+
   <script src="js/config.js"></script>
   <script src="js/app.js"></script>
   <script src="js/motion.js"></script>
   <script src="js/cursor.js"></script>
   <script>
-    let adminTab = 'members', editingMemberId = null, editingPhotoId = null, editingWishlistId = null, uploadedFile = null, showPassword = false, isSubmitting = false;
+    let adminTab = 'members', txFilter = 'all', txSearch = '', editingMemberId = null, editingPhotoId = null, editingWishlistId = null, uploadedFile = null, showPassword = false, isSubmitting = false;
 
     function askConfirm(title, desc, onConfirm) {
       document.getElementById('confirm-title').textContent = title;
@@ -48,6 +106,111 @@
     function closeConfirmModal() {
       const modal = document.getElementById('confirm-modal');
       modal.classList.add('hidden'); modal.classList.remove('flex');
+    }
+
+    function openTxModal(kind, id) {
+      const isDeposit = kind === 'deposit';
+      const item = isDeposit
+        ? appState.data.savings.find(s => String(s.id) === String(id))
+        : appState.data.expenses.find(e => String(e.id) === String(id));
+      if (!item) return;
+
+      document.getElementById('tx-modal-title').textContent = isDeposit ? 'Edit Setoran Kas' : 'Edit Pengeluaran Kas';
+      document.getElementById('tx-edit-id').value = item.id;
+      document.getElementById('tx-edit-type').value = kind;
+      document.getElementById('tx-label-wrap').textContent = isDeposit ? 'Nama Pembayar (Tersimpan di Riwayat)' : 'Keperluan / Judul Pengeluaran';
+
+      const memberSelect = document.getElementById('tx-edit-member');
+      memberSelect.innerHTML = `<option value="">— Pilih Anggota / Manual —</option>` +
+        appState.data.members.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');
+
+      const wishSelect = document.getElementById('tx-edit-wishlist');
+      wishSelect.innerHTML = `<option value="">Tabungan Umum</option>` +
+        appState.data.wishlist.map(w => `<option value="${w.id}">${escapeHtml(w.name)}${w.isPurchased ? ' (Terbeli)' : ''}</option>`).join('');
+
+      document.getElementById('tx-member-wrap').classList.toggle('hidden', !isDeposit);
+      document.getElementById('tx-wishlist-wrap').classList.toggle('hidden', !isDeposit);
+
+      if (isDeposit) {
+        memberSelect.value = item.memberId || '';
+        wishSelect.value = item.wishlistId || '';
+        document.getElementById('tx-edit-name').value = item.memberName || '';
+        memberSelect.onchange = () => {
+          const found = appState.data.members.find(m => String(m.id) === String(memberSelect.value));
+          if (found) document.getElementById('tx-edit-name').value = found.name;
+        };
+      } else {
+        document.getElementById('tx-edit-name').value = item.title || '';
+      }
+
+      document.getElementById('tx-edit-amount').value = Number(item.amount) || 0;
+      document.getElementById('tx-edit-date').value = (item.date || '').slice(0, 10) || new Date().toISOString().slice(0, 10);
+      document.getElementById('tx-edit-note').value = item.note || '';
+
+      const modal = document.getElementById('tx-modal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeTxModal() {
+      const modal = document.getElementById('tx-modal');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
+    }
+
+    async function handleUpdateTransaction(e) {
+      e.preventDefault();
+      if (isSubmitting) return;
+      isSubmitting = true;
+
+      const id = document.getElementById('tx-edit-id').value;
+      const kind = document.getElementById('tx-edit-type').value;
+      const isDeposit = kind === 'deposit';
+      const amount = Number(document.getElementById('tx-edit-amount').value) || 0;
+      const txDate = document.getElementById('tx-edit-date').value;
+      const note = document.getElementById('tx-edit-note').value.trim();
+
+      let payload;
+      if (isDeposit) {
+        const memberId = document.getElementById('tx-edit-member').value || null;
+        const member = memberId ? appState.data.members.find(m => String(m.id) === String(memberId)) : null;
+        const manualName = document.getElementById('tx-edit-name').value.trim();
+        const wishlistId = document.getElementById('tx-edit-wishlist').value || null;
+        payload = {
+          member_id: memberId,
+          member_name: manualName || (member ? member.name : 'Anggota'),
+          wishlist_id: wishlistId,
+          amount,
+          tx_date: txDate,
+          note: note || 'Setoran'
+        };
+      } else {
+        payload = {
+          member_name: document.getElementById('tx-edit-name').value.trim() || 'Pengeluaran',
+          amount,
+          tx_date: txDate,
+          note: note || 'Pengeluaran'
+        };
+      }
+
+      const { error } = await sb.from('savings_transactions').update(payload).eq('id', id);
+      isSubmitting = false;
+      if (error) return showToast('Gagal update transaksi: ' + error.message, 'error');
+      closeTxModal();
+      showToast('Transaksi kas diperbarui!');
+      await refreshAdminData();
+    }
+
+    async function deleteTransaction(id, label) {
+      askConfirm(
+        'Hapus Transaksi Kas?',
+        `Hapus transaksi "${label}"? Saldo kas akan dihitung ulang otomatis.`,
+        async () => {
+          const { error } = await sb.from('savings_transactions').delete().eq('id', id);
+          if (error) return showToast('Gagal hapus transaksi: ' + error.message, 'error');
+          showToast('Transaksi dihapus.');
+          await refreshAdminData();
+        }
+      );
     }
 
     async function refreshAdminData() {
@@ -110,6 +273,8 @@
       const totalSavings = appState.data.savings.reduce((s, x) => s + Number(x.amount || 0), 0);
       const totalExpenses = appState.data.expenses.reduce((s, x) => s + Number(x.amount || 0), 0);
       const balance = Math.max(0, totalSavings - totalExpenses);
+      const target = Number(appState.data.savingsTarget) || 1;
+      const pct = Math.max(0, Math.min(100, Math.round((balance / target) * 100)));
 
       let body = '';
       if (adminTab === 'members') {
@@ -167,13 +332,49 @@
             </div>
           </div>`;
       } else if (adminTab === 'savings') {
+        const wishlistMap = new Map(appState.data.wishlist.map(w => [String(w.id), w.name]));
+        const ledger = [
+          ...appState.data.savings.map(s => ({
+            id: s.id,
+            kind: 'deposit',
+            title: s.memberName || 'Anggota',
+            wishlistName: s.wishlistId ? (wishlistMap.get(String(s.wishlistId)) || 'Wishlist') : '',
+            amount: Number(s.amount) || 0,
+            date: s.date || '',
+            note: s.note || ''
+          })),
+          ...appState.data.expenses.map(e => ({
+            id: e.id,
+            kind: 'expense',
+            title: e.title || 'Pengeluaran',
+            wishlistName: '',
+            amount: Number(e.amount) || 0,
+            date: e.date || '',
+            note: e.note || ''
+          }))
+        ]
+          .filter(item => txFilter === 'all' || item.kind === txFilter)
+          .filter(item => {
+            if (!txSearch.trim()) return true;
+            const q = txSearch.toLowerCase();
+            return `${item.title} ${item.note} ${item.wishlistName}`.toLowerCase().includes(q);
+          })
+          .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+
         body = `
           <div class="space-y-6">
-            <div class="rounded-3xl glass-card top-glint p-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div><p class="text-xs text-stone-400">Saldo Bersih</p><p class="text-2xl font-extrabold text-white tabular-nums">${formatRupiah(balance)}</p></div>
-              <div><p class="text-xs text-stone-400">Total Masuk</p><p class="text-xl font-bold text-emerald-300 tabular-nums">${formatRupiah(totalSavings)}</p></div>
-              <div><p class="text-xs text-stone-400">Total Keluar</p><p class="text-xl font-bold text-[#FDA4AF] tabular-nums">${formatRupiah(totalExpenses)}</p></div>
+            <div class="rounded-3xl glass-card top-glint p-6 space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div><p class="text-xs text-stone-400">Saldo Bersih</p><p class="text-2xl font-extrabold text-white tabular-nums">${formatRupiah(balance)}</p></div>
+                <div><p class="text-xs text-stone-400">Total Masuk (${appState.data.savings.length}x)</p><p class="text-xl font-bold text-emerald-300 tabular-nums">${formatRupiah(totalSavings)}</p></div>
+                <div><p class="text-xs text-stone-400">Total Keluar (${appState.data.expenses.length}x)</p><p class="text-xl font-bold text-[#FDA4AF] tabular-nums">${formatRupiah(totalExpenses)}</p></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs text-stone-400 mb-1.5"><span>Target: ${formatRupiah(target)}</span><span class="text-rose-200 font-bold">${pct}%</span></div>
+                <div class="w-full h-2 rounded-full bg-white/[0.07] overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-[#E11D48] to-[#FDA4AF] progress-animated" style="width:${pct}%"></div></div>
+              </div>
             </div>
+
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <form onsubmit="handleAddSaving(event)" class="rounded-3xl glass-card p-6 space-y-3 h-fit">
                 <h3 class="font-bold text-emerald-300">Catat Setoran</h3>
@@ -198,6 +399,49 @@
                 <button onclick="handleUpdateTarget()" class="btn-luxury w-full py-2.5 rounded-xl text-white font-semibold text-sm">Update Target</button>
               </div>
             </div>
+
+            <!-- RIWAYAT TRANSAKSI KAS (EDIT & HAPUS SIAPA YANG BAYAR) -->
+            <div class="rounded-3xl glass-card p-6 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 class="font-bold text-white text-lg">Riwayat Pembayaran & Kas</h3>
+                  <p class="text-xs text-stone-400">Edit pembayar, alokasi wishlist, nominal, tanggal, atau hapus transaksi.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <input type="text" value="${escapeHtml(txSearch)}" oninput="txSearch=this.value;renderPage()" placeholder="Cari nama / catatan..." class="px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.09] text-xs text-white w-48" />
+                  <div class="flex rounded-xl bg-white/[0.04] border border-white/[0.09] p-1">
+                    ${[['all','Semua'],['deposit','Setoran'],['expense','Keluar']].map(([id,lbl]) => `
+                      <button onclick="txFilter='${id}';renderPage()" class="px-3 py-1 rounded-lg text-xs font-semibold ${txFilter===id?'btn-luxury text-white':'text-stone-400'}">${lbl}</button>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+
+              ${ledger.length === 0
+                ? `<p class="text-sm text-stone-400 py-8 text-center">Tidak ada transaksi yang cocok.</p>`
+                : `<div class="space-y-2.5">
+                    ${ledger.map(item => `
+                      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.06]">
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-2 flex-wrap">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${item.kind==='deposit'?'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30':'bg-rose-500/15 text-rose-200 border border-rose-400/30'}">${item.kind==='deposit'?'Setoran':'Keluar'}</span>
+                            <p class="text-sm font-semibold text-white truncate">${escapeHtml(item.title)}</p>
+                            ${item.wishlistName ? `<span class="text-[11px] text-rose-200/90">• ${escapeHtml(item.wishlistName)}</span>` : ''}
+                          </div>
+                          <p class="text-xs text-stone-400 mt-1">${formatDate(item.date)}${item.note ? ` • ${escapeHtml(item.note)}` : ''}</p>
+                        </div>
+                        <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                          <span class="text-sm font-bold tabular-nums ${item.kind==='deposit'?'text-emerald-300':'text-[#FDA4AF]'}">${item.kind==='deposit'?'+':'-'}${formatRupiah(item.amount)}</span>
+                          <div class="flex gap-1.5">
+                            <button onclick="openTxModal('${item.kind}','${item.id}')" title="Edit transaksi" class="p-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-200"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
+                            <button onclick="deleteTransaction('${item.id}','${escapeHtml(item.title)}')" title="Hapus transaksi" class="p-2 rounded-xl bg-red-600/20 hover:bg-red-600/35 text-red-300"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                          </div>
+                        </div>
+                      </div>`).join('')}
+                  </div>`
+              }
+            </div>
+
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <form onsubmit="handleSaveWishlist(event)" class="rounded-3xl glass-card p-6 space-y-3 h-fit">
                 <div class="flex justify-between"><h3 class="font-bold text-white">${editingWish ? 'Edit Wishlist' : 'Tambah Wishlist'}</h3>${editingWish ? `<button type="button" onclick="editingWishlistId=null;renderPage()" class="text-xs text-stone-400">Batal</button>` : ''}</div>
@@ -232,9 +476,17 @@
 
       c.innerHTML = `
         <div class="space-y-6 animate-page">
-          <div class="flex items-center justify-between gap-4">
-            <h2 class="text-3xl font-bold text-white tracking-tight">Dashboard Admin</h2>
-            <button onclick="appLogout()" class="px-4 py-2 rounded-xl bg-rose-600/15 border border-rose-500/30 text-rose-200 text-sm font-semibold">Logout</button>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-[#FDA4AF] mb-1">Control Center</p>
+              <h2 class="text-3xl font-bold text-white tracking-tight">Dashboard Admin</h2>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5 sm:flex sm:items-center">
+              <div class="px-3.5 py-2 rounded-2xl glass-card text-center"><p class="text-[10px] text-stone-400">Anggota</p><p class="text-sm font-extrabold text-white tabular-nums">${appState.data.members.length}</p></div>
+              <div class="px-3.5 py-2 rounded-2xl glass-card text-center"><p class="text-[10px] text-stone-400">Galeri</p><p class="text-sm font-extrabold text-white tabular-nums">${appState.data.photos.length}</p></div>
+              <div class="px-3.5 py-2 rounded-2xl glass-card text-center"><p class="text-[10px] text-stone-400">Saldo</p><p class="text-sm font-extrabold text-emerald-300 tabular-nums">${formatRupiah(balance)}</p></div>
+              <button onclick="appLogout()" class="col-span-3 sm:col-span-1 px-4 py-2.5 rounded-xl bg-rose-600/15 border border-rose-500/30 text-rose-200 text-sm font-semibold">Logout</button>
+            </div>
           </div>
           <div class="flex gap-2 overflow-x-auto no-scrollbar">
             ${[['members','Anggota'],['gallery','Galeri'],['savings','Tabungan'],['home','Beranda']].map(([id,label]) => `
