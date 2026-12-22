@@ -4,27 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Galeri — WALIDAEN x MAJELUK FAMILY</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="css/style.css" />
-  <link rel="stylesheet" href="css/tailwind.css" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23FDA4AF'/%3E%3Cstop offset='55%25' stop-color='%23E11D48'/%3E%3Cstop offset='100%25' stop-color='%23881337'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230B0608'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='url(%23g)' stroke-width='2.5'/%3E%3Ctext x='32' y='40' font-family='sans-serif' font-size='22' font-weight='800' fill='%23FDA4AF' text-anchor='middle'%3EWM%3C/text%3E%3C/svg%3E" />
 </head>
-<body class="min-h-screen relative selection:bg-rose-600/40 selection:text-white pb-24 md:pb-16">
-  <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
-    <div class="ambient-orb absolute -top-52 -left-32 w-[38rem] h-[38rem] rounded-full bg-[#E11D48]/18 blur-[150px]"></div>
-    <div class="ambient-orb absolute top-[24%] -right-36 w-[34rem] h-[34rem] rounded-full bg-[#DC2626]/14 blur-[150px]" style="animation-delay: 4s;"></div>
-  </div>
+<body class="min-h-screen relative selection:bg-rose-600/40 selection:text-white pb-28 md:pb-14">
+  <div class="fixed inset-0 pointer-events-none -z-10 bg-luxury-grid mask-luxury"></div>
 
   <header id="site-header" class="sticky top-0 z-40 px-4 sm:px-6 pt-3 pb-2"></header>
   <main id="app-content" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-10"></main>
-  <nav id="mobile-nav" class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#10080B]/92 backdrop-blur-2xl border-t border-white/[0.08] px-2 py-2 flex items-center justify-around shadow-[0_-10px_30px_rgba(0,0,0,0.5)]"></nav>
+  <nav id="mobile-nav" class="md:hidden fixed bottom-3 left-4 right-4 z-40 rounded-2xl bg-[#0B0608]/95 border border-white/[0.12] px-2 py-2 flex items-center justify-around shadow-[0_18px_45px_rgba(0,0,0,0.75)]"></nav>
 
-  <!-- LIGHTBOX -->
-  <div id="lightbox-modal" class="fixed inset-0 z-50 hidden bg-[#090507]/94 backdrop-blur-2xl items-center justify-center p-4" onclick="closeLightbox()">
+  <div id="lightbox-modal" class="fixed inset-0 z-50 hidden bg-[#050305]/95 items-center justify-center p-4" onclick="closeLightbox()">
     <button onclick="closeLightbox()" class="absolute top-5 right-5 p-2.5 rounded-full bg-white/10 hover:bg-rose-600/40 text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
     <button onclick="event.stopPropagation(); navigateLightbox(-1)" class="absolute left-3 sm:left-7 p-3 rounded-full bg-white/10 hover:bg-rose-600/40 text-white"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
     <div id="lightbox-inner" class="max-w-4xl w-full flex flex-col items-center" onclick="event.stopPropagation()"></div>
@@ -33,60 +29,135 @@
 
   <script src="js/config.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/motion.js"></script>
   <script>
     let albumFilter = 'Semua';
+    let onlyFavorites = false;
     let lightboxIndex = null;
 
+    function getReaction(photoId) {
+      return (appState.data.reactions && appState.data.reactions[photoId]) || { favorite: false, pinned: false };
+    }
+
     function getFilteredPhotos() {
-      return albumFilter === 'Semua'
+      const base = albumFilter === 'Semua'
         ? appState.data.photos
         : appState.data.photos.filter(p => p.album === albumFilter);
+
+      const filtered = onlyFavorites
+        ? base.filter(p => getReaction(p.id).favorite)
+        : base;
+
+      return filtered.slice().sort((a, b) => {
+        const pinDiff = Number(getReaction(b.id).pinned) - Number(getReaction(a.id).pinned);
+        if (pinDiff !== 0) return pinDiff;
+        return new Date(b.date || 0) - new Date(a.date || 0);
+      });
     }
 
     function renderPage() {
       const albums = ['Semua', ...new Set(appState.data.photos.map(p => p.album))];
       const filtered = getFilteredPhotos();
+      const favCount = Object.values(appState.data.reactions || {}).filter(r => r.favorite).length;
 
       document.getElementById('app-content').innerHTML = `
         <div class="space-y-8 animate-page">
           <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <h2 class="text-3xl font-bold text-stone-100 tracking-tight">Galeri Kenangan</h2>
-              <p class="text-stone-400 text-sm mt-1">Klik foto untuk memperbesar dan geser kanan/kiri.</p>
+              <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-[#FDA4AF] mb-1">Arsip Visual</p>
+              <h2 class="text-3xl font-bold text-white tracking-tight">Galeri Kenangan</h2>
             </div>
-            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-              ${albums.map(alb => `
-                <button onclick="albumFilter='${escapeHtml(alb)}'; renderPage()" class="px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
-                  albumFilter === alb
-                    ? 'bg-gradient-to-r from-[#E11D48] to-[#DC2626] text-white shadow-md shadow-rose-600/25'
-                    : 'glass-card text-stone-300 hover:bg-white/[0.08]'
-                }">${escapeHtml(alb)}</button>
-              `).join('')}
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="onlyFavorites=!onlyFavorites; renderPage()" class="px-3.5 py-2 rounded-full text-xs font-semibold border transition-all flex items-center gap-1.5 ${
+                onlyFavorites
+                  ? 'bg-rose-500/20 border-rose-400/50 text-rose-100'
+                  : 'glass-card border-white/[0.09] text-stone-300 hover:text-white'
+              }">
+                <i data-lucide="heart" class="w-3.5 h-3.5 ${onlyFavorites ? 'fill-rose-400 text-rose-400' : ''}"></i>
+                Favorit (${favCount})
+              </button>
+
+              <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                ${albums.map(alb => `
+                  <button onclick="albumFilter='${escapeHtml(alb)}'; renderPage()" class="px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
+                    albumFilter === alb ? 'btn-luxury text-white' : 'glass-card text-stone-300 hover:text-white'
+                  }">${escapeHtml(alb)}</button>
+                `).join('')}
+              </div>
             </div>
           </div>
 
           ${filtered.length === 0
-            ? `<div class="text-center py-20 rounded-3xl glass-card text-stone-400 text-sm">Belum ada foto di album ini.</div>`
+            ? `<div class="text-center py-20 rounded-3xl glass-card text-stone-400 text-sm">${onlyFavorites ? 'Belum ada momen favorit di filter ini.' : 'Belum ada foto di album ini.'}</div>`
             : `<div class="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-5 space-y-5">
-                ${filtered.map((photo, idx) => `
-                  <div onclick="openLightbox(${idx})" class="break-inside-avoid group rounded-3xl overflow-hidden glass-card hover:border-rose-500/45 cursor-pointer transition-all duration-300">
-                    <div class="overflow-hidden">
-                      <img loading="lazy" decoding="async" src="${escapeHtml(photo.url)}" alt="${escapeHtml(photo.caption)}" class="w-full h-auto object-cover group-hover:scale-105 transition-transform duration-700" onerror="this.src='https://placehold.co/800x600/140B0E/FB7185?text=Foto+Circle'" />
-                    </div>
-                    <div class="p-4">
-                      <div class="flex items-center justify-between gap-2 mb-2">
-                        <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-200 border border-rose-400/25">${escapeHtml(photo.album)}</span>
-                        <span class="text-[11px] text-stone-400 flex items-center gap-1"><i data-lucide="calendar" class="w-3 h-3"></i>${formatDate(photo.date)}</span>
+                ${filtered.map((photo, idx) => {
+                  const rx = getReaction(photo.id);
+                  return `
+                    <article class="break-inside-avoid group rounded-3xl overflow-hidden glass-card card-lift">
+                      <div class="relative overflow-hidden cursor-pointer" onclick="openLightbox(${idx})">
+                        <img
+                          src="${escapeHtml(photo.url)}"
+                          alt="${escapeHtml(photo.caption)}"
+                          loading="lazy"
+                          decoding="async"
+                          class="w-full h-auto object-cover group-hover:scale-105 transition-transform duration-500"
+                          onerror="this.onerror=null;this.src=DEFAULT_PHOTO;"
+                        />
+                        ${rx.pinned ? `
+                          <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#090507]/85 border border-rose-300/35 text-[10px] font-bold uppercase tracking-wider text-rose-100 flex items-center gap-1">
+                            <i data-lucide="pin" class="w-3 h-3 text-[#FDA4AF]"></i> Pinned
+                          </span>` : ''}
                       </div>
-                      <p class="text-sm text-stone-200 leading-relaxed">${escapeHtml(photo.caption)}</p>
-                    </div>
-                  </div>
-                `).join('')}
+
+                      <div class="p-4 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-200 border border-rose-400/25">${escapeHtml(photo.album)}</span>
+                          <span class="text-[11px] text-stone-400">${formatDate(photo.date)}</span>
+                        </div>
+
+                        <p class="text-sm text-stone-200 leading-relaxed">${escapeHtml(photo.caption)}</p>
+
+                        <div class="flex items-center justify-between pt-2 border-t border-white/[0.07]">
+                          <div class="flex items-center gap-1.5">
+                            <button
+                              onclick="togglePhotoReaction('${photo.id}', 'favorite')"
+                              title="Favoritkan"
+                              class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-colors flex items-center gap-1.5 ${
+                                rx.favorite
+                                  ? 'bg-rose-500/20 border-rose-400/40 text-rose-200'
+                                  : 'bg-white/[0.03] border-white/[0.08] text-stone-400 hover:text-white'
+                              }"
+                            >
+                              <i data-lucide="heart" class="w-3.5 h-3.5 ${rx.favorite ? 'fill-rose-400 text-rose-400' : ''}"></i>
+                              <span>${rx.favorite ? 'Difavoritkan' : 'Suka'}</span>
+                            </button>
+
+                            <button
+                              onclick="togglePhotoReaction('${photo.id}', 'pinned')"
+                              title="Pin di album"
+                              class="p-1.5 rounded-xl border transition-colors ${
+                                rx.pinned
+                                  ? 'bg-amber-400/15 border-amber-300/40 text-amber-200'
+                                  : 'bg-white/[0.03] border-white/[0.08] text-stone-400 hover:text-white'
+                              }"
+                            >
+                              <i data-lucide="pin" class="w-3.5 h-3.5"></i>
+                            </button>
+                          </div>
+
+                          <button onclick="openLightbox(${idx})" class="text-[11px] font-semibold text-stone-400 hover:text-white">Lihat</button>
+                        </div>
+                      </div>
+                    </article>
+                  `;
+                }).join('')}
               </div>`
           }
         </div>
       `;
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
+      if (window.refreshMotion) refreshMotion(document.getElementById('app-content'));
     }
 
     function openLightbox(idx) {
@@ -114,13 +185,23 @@
     function updateLightbox() {
       const p = getFilteredPhotos()[lightboxIndex];
       if (!p) return;
+      const rx = getReaction(p.id);
       document.getElementById('lightbox-inner').innerHTML = `
-        <img src="${escapeHtml(p.url)}" alt="${escapeHtml(p.caption)}" class="max-h-[72vh] w-auto rounded-2xl object-contain shadow-2xl border border-white/10" />
-        <div class="mt-4 text-center max-w-xl px-4">
-          <span class="text-xs font-bold text-[#FB7185] uppercase tracking-wider">${escapeHtml(p.album)} • ${formatDate(p.date)}</span>
-          <p class="text-stone-100 text-sm sm:text-base mt-1">${escapeHtml(p.caption)}</p>
+        <img src="${escapeHtml(p.url)}" alt="${escapeHtml(p.caption)}" decoding="async" class="max-h-[70vh] w-auto rounded-2xl object-contain border border-white/10" onerror="this.onerror=null;this.src=DEFAULT_PHOTO;" />
+        <div class="mt-4 text-center max-w-xl px-4 space-y-2">
+          <span class="text-xs font-bold text-[#FDA4AF] uppercase tracking-wider">${escapeHtml(p.album)} • ${formatDate(p.date)}</span>
+          <p class="text-white text-sm sm:text-base">${escapeHtml(p.caption)}</p>
+          <div class="flex items-center justify-center gap-2 pt-1">
+            <button onclick="togglePhotoReaction('${p.id}', 'favorite'); updateLightbox();" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-rose-500/25 text-xs font-semibold text-white flex items-center gap-1.5">
+              <i data-lucide="heart" class="w-3.5 h-3.5 ${rx.favorite ? 'fill-rose-400 text-rose-400' : ''}"></i> ${rx.favorite ? 'Difavoritkan' : 'Favorit'}
+            </button>
+            <button onclick="togglePhotoReaction('${p.id}', 'pinned'); updateLightbox();" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-amber-400/20 text-xs font-semibold text-white flex items-center gap-1.5">
+              <i data-lucide="pin" class="w-3.5 h-3.5"></i> ${rx.pinned ? 'Di-pin' : 'Pin Album'}
+            </button>
+          </div>
         </div>
       `;
+      if (window.lucide) lucide.createIcons();
     }
 
     window.addEventListener('keydown', (e) => {
