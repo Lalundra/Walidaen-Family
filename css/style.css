@@ -113,6 +113,7 @@ body.is-leaving .wm-page-curtain {
   content: '';
   position: absolute;
   inset: 0;
+  will-change: transform;
   background: linear-gradient(
     90deg,
     transparent 0%,
@@ -257,7 +258,7 @@ body.is-leaving .wm-page-curtain {
 ::-webkit-scrollbar-thumb { background: rgba(251, 113, 133, 0.25); border-radius: 9999px; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(225, 29, 72, 0.6); }
 
-/* ===== ANIMASI JALAN SUPER RINGAN ===== */
+/* ===== ANIMASI JALAN SUPER RINGAN (AKTIF DI HP & DESKTOP) ===== */
 @keyframes marqueeRun {
   from { transform: translate3d(0, 0, 0); }
   to { transform: translate3d(-50%, 0, 0); }
@@ -270,6 +271,7 @@ body.is-leaving .wm-page-curtain {
 .marquee-track {
   display: flex;
   width: max-content;
+  will-change: transform;
   animation: marqueeRun 28s linear infinite;
 }
 .marquee-wrap:hover .marquee-track {
@@ -289,6 +291,7 @@ body.is-leaving .wm-page-curtain {
   position: absolute;
   inset: 0;
   width: 40%;
+  will-change: transform;
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
   animation: barShimmer 2.6s ease-in-out infinite;
   pointer-events: none;
@@ -312,6 +315,7 @@ body.is-leaving .wm-page-curtain {
   display: block;
   width: 30%;
   height: 100%;
+  will-change: transform;
   background: linear-gradient(90deg, transparent, rgba(253, 164, 175, 0.9), transparent);
   animation: glintSlide 5.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
@@ -419,14 +423,27 @@ body.is-leaving .wm-page-curtain {
   }
 }
 
-@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+/* Layar sentuh / HP: matikan kursor kustom saja, animasi UI tetap jalan */
+@media (hover: none), (pointer: coarse) {
+  .wm-cursor-aura,
+  .wm-cursor-ring,
+  .wm-cursor-dot {
+    display: none !important;
+  }
+}
+
+/* Hanya matikan animasi jika pengguna benar-benar mengaktifkan Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
   .animate-page,
   .marquee-track,
   .progress-animated::after,
   .hero-glint-line::after,
   .skeleton-box::after,
   .wm-ripple,
-  .wm-page-curtain {
+  .wm-page-curtain,
+  #lightbox-modal.flex #lightbox-inner,
+  #confirm-modal.flex > div,
+  #member-modal.flex > div {
     animation: none !important;
     transition: none !important;
   }
@@ -441,5 +458,8 @@ body.is-leaving .wm-page-curtain {
     transform: none !important;
     transition: none !important;
   }
-  .card-lift, .btn-luxury { transition: none !important; }
+  .card-lift,
+  .btn-luxury {
+    transition: none !important;
+  }
 }
